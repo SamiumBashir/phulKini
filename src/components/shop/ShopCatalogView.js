@@ -117,7 +117,7 @@ export default function ShopCatalogView() {
   return (
     <div className="py-8 sm:py-12 font-bengali">
       <div className="max-w-container mx-auto px-4 md:px-8">
-        
+
         {/* Page Title & Breadcrumb Header */}
         <div className="mb-8 border-b border-border-subtle pb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
@@ -165,11 +165,10 @@ export default function ShopCatalogView() {
                 <button
                   key={cat.id}
                   onClick={() => setSelectedCategory(cat.slug)}
-                  className={`px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${
-                    isActive
-                      ? 'bg-primary text-white shadow-soft-sm'
-                      : 'bg-surface-white hover:bg-surface-soft text-main-muted border border-border-muted'
-                  }`}
+                  className={`px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${isActive
+                    ? 'bg-primary text-white shadow-soft-sm'
+                    : 'bg-surface-white hover:bg-surface-soft text-main-muted border border-border-muted'
+                    }`}
                 >
                   <span>{cat.icon}</span>
                   <span>{cat.name}</span>
@@ -209,7 +208,7 @@ export default function ShopCatalogView() {
 
         {/* Main Grid: Filters Sidebar + Products Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          
+
           {/* Desktop Filter Sidebar (3 cols) */}
           <div className="hidden lg:block lg:col-span-3 bg-surface-white border border-border-muted rounded-3xl p-6 shadow-soft space-y-6 sticky top-24">
             <div className="flex items-center justify-between border-b border-border-subtle pb-3">

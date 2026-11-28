@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic';
 import { updateOrderStatus } from '@/server/orders/updateOrderStatus';
 import { requireRole } from '@/lib/security/auth';
 import { withApiHandler, errorResponse, successResponse } from '@/lib/errors/apiHandler';

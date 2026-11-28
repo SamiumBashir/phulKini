@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic';
 import { z } from 'zod';
 import connectToDatabase from '@/lib/db/mongodb';
 import Category from '@/models/Category';

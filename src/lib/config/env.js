@@ -4,7 +4,18 @@
  */
 
 const isProduction = process.env.NODE_ENV === 'production';
-const isBuildPhase = process.env.NEXT_PHASE === 'phase-production-build';
+
+// Detect build phase reliably across Next.js worker threads and CI/CD environments
+const isBuilding =
+  process.env.NEXT_PHASE === 'phase-production-build' ||
+  process.env.npm_lifecycle_event === 'build' ||
+  process.env.NEXT_IS_EXPORT_WORKER === 'true' ||
+  (typeof process.argv !== 'undefined' &&
+    process.argv.some(
+      (arg) => typeof arg === 'string' && (arg.includes('next') || arg.includes('build'))
+    ));
+
+const isBuildPhase = isBuilding;
 
 const KNOWN_WEAK_OR_EXAMPLE_SECRETS = new Set([
   'phulkini_super_secret_jwt_key_2026_change_in_production',
@@ -106,8 +117,13 @@ export function getRequiredEnv(key, defaultValue = undefined) {
     return value;
   }
 
-  if (!isProduction && defaultValue !== undefined) {
+  // During build phase or non-production, allow defaultValue or empty fallback so bundlers don't crash
+  if ((!isProduction || isBuildPhase) && defaultValue !== undefined) {
     return defaultValue;
+  }
+
+  if (isBuildPhase) {
+    return '';
   }
 
   throw new Error(`[CRITICAL CONFIG ERROR] Required environment variable "${key}" is missing or empty.`);

@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic';
 import { validateCoupon } from '@/server/coupons/validateCoupon';
 import { CouponValidateSchema } from '@/lib/validations/coupon';
 import { checkRateLimit, getClientIp } from '@/lib/security/rateLimit';

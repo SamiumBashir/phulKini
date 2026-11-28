@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic';
 import { requireRole } from '@/lib/security/auth';
 import { getAdminAnalytics } from '@/server/admin/getAnalytics';
 import { withApiHandler, successResponse } from '@/lib/errors/apiHandler';

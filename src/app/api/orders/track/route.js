@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic';
 import { trackOrder } from '@/server/orders/trackOrder';
 import { checkRateLimit, getClientIp } from '@/lib/security/rateLimit';
 import { withApiHandler, errorResponse, successResponse } from '@/lib/errors/apiHandler';

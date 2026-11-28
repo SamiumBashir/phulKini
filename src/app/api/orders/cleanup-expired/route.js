@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic';
 import crypto from 'node:crypto';
 import { releaseExpiredPendingOrders } from '@/server/orders/expirePendingOrders';
 import { getServerSession, hasPermission } from '@/lib/security/auth';

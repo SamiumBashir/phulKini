@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic';
 import { createOrder } from '@/server/orders/createOrder';
 import { getOrders } from '@/server/orders/getOrders';
 import { getServerSession, requireRole } from '@/lib/security/auth';

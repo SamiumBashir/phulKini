@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic';
 import { requireRole } from '@/lib/security/auth';
 import { checkRateLimit, getClientIp } from '@/lib/security/rateLimit';
 import { createSignedUploadParams } from '@/server/uploads/cloudinaryUpload';

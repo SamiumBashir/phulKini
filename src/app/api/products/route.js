@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic';
 import { getProducts } from '@/server/products/getProducts';
 import { createProduct } from '@/server/products/createProduct';
 import { requireRole } from '@/lib/security/auth';

@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic';
 import { getOrderById } from '@/server/orders/getOrderById';
 import { getServerSession } from '@/lib/security/auth';
 import { ORDER_VIEW_COOKIE_NAME } from '@/lib/security/orderAccess';
