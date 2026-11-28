@@ -18,7 +18,7 @@ export default function Footer() {
   return (
     <footer className="bg-[#1C1010] text-[#E8DDD9] font-bengali pt-16 pb-12 mt-auto border-t border-primary-dark notranslate" translate="no">
       <div className="max-w-container mx-auto px-4 md:px-8">
-        
+
         {/* Top Feature Highlights */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pb-12 border-b border-[#3B2828]">
           <div className="flex items-center gap-3.5 p-4 rounded-xl bg-[#261717]/60 border border-[#422C2C]">
@@ -64,7 +64,7 @@ export default function Footer() {
 
         {/* Main 4 Columns */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-12 py-12">
-          
+
           {/* Col 1: Brand Info (4 cols) */}
           <div className="lg:col-span-4 space-y-4 notranslate" translate="no">
             <Link href="/" className="flex items-center gap-2.5 notranslate" translate="no">
@@ -79,17 +79,17 @@ export default function Footer() {
             <div className="pt-2 text-xs text-[#A89692] italic notranslate" translate="no">
               “ভালোবাসা হোক ফুলের ভাষায়”
             </div>
-            
+
             <div className="flex items-center gap-3 pt-2">
               <span className="inline-block px-3 py-1 bg-[#2C1919] border border-[#4D3131] rounded-full text-xs text-[#E8DDD9]">
-                🌸 বনানী • গুলশান • ধানমন্ডি
+                বনানী • গুলশান • ধানমন্ডি
               </span>
             </div>
           </div>
 
           {/* Col 2: Quick Links (2.5 cols) */}
           <div className="lg:col-span-2 space-y-3">
-            <h3 className="text-sm font-bold text-white uppercase tracking-wider border-b border-[#3B2828] pb-2">
+            <h3 className="text-sm font-bold text-white border-b border-[#3B2828] pb-2">
               দ্রুত লিংক
             </h3>
             <ul className="space-y-2 text-sm text-[#C4B3AF]">
@@ -110,7 +110,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link href="/custom-bouquet" className="hover:text-white transition-colors text-primary-light font-medium">
-                  নিজের মতো তোড়া বানান ✨
+                  নিজের মতো তোড়া বানান
                 </Link>
               </li>
               <li>
@@ -123,7 +123,7 @@ export default function Footer() {
 
           {/* Col 3: Customer Support (2.5 cols) */}
           <div className="lg:col-span-2 space-y-3">
-            <h3 className="text-sm font-bold text-white uppercase tracking-wider border-b border-[#3B2828] pb-2">
+            <h3 className="text-sm font-bold text-white border-b border-[#3B2828] pb-2">
               সহায়তা ও তথ্য
             </h3>
             <ul className="space-y-2 text-sm text-[#C4B3AF]">
@@ -152,7 +152,7 @@ export default function Footer() {
 
           {/* Col 4: Contact & Locations (3 cols) */}
           <div className="lg:col-span-4 space-y-3">
-            <h3 className="text-sm font-bold text-white uppercase tracking-wider border-b border-[#3B2828] pb-2">
+            <h3 className="text-sm font-bold text-white border-b border-[#3B2828] pb-2">
               যোগাযোগ ও আউটলেট
             </h3>
             <div className="space-y-3 text-sm text-[#C4B3AF]">
@@ -183,7 +183,7 @@ export default function Footer() {
         {/* Bottom Bar */}
         <div className="pt-8 border-t border-[#3B2828] flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-[#9E8C88]">
           <p className="flex items-center gap-1.5 notranslate" translate="no">
-            © ২০২৬ <strong className="text-white font-medium notranslate" translate="no">ফুল কিনি (Phul Kini)</strong>. সর্বস্বত্ব সংরক্ষিত। 
+            © ২০২৬ <strong className="text-white font-medium notranslate" translate="no">ফুল কিনি (Phul Kini)</strong>. সর্বস্বত্ব সংরক্ষিত।
             <span className="hidden sm:inline">ভালোবাসা হোক ফুলের ভাষায়</span>
           </p>
 

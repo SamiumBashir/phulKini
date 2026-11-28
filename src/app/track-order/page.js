@@ -61,10 +61,28 @@ export default function TrackOrderPage() {
     }
   };
 
+  const STATUS_LABELS_BN = {
+    PENDING_PAYMENT: 'পেমেন্ট অপেক্ষমাণ',
+    CONFIRMED: 'অর্ডার কনফার্মড',
+    PROCESSING: 'তোড়া প্রস্তুত হচ্ছে',
+    READY_FOR_DELIVERY: 'ডেলিভারির জন্য প্রস্তুত',
+    OUT_FOR_DELIVERY: 'রাইডার পথে রয়েছে',
+    DELIVERED: 'ডেলিভারি সম্পন্ন',
+    CANCELLED: 'বাতিল হয়েছে',
+    REFUNDED: 'রিফান্ড সম্পন্ন'
+  };
+
+  const PAYMENT_LABELS_BN = {
+    UNPAID: 'ডেলিভারিতে পরিশোধযোগ্য',
+    PENDING: 'পেমেন্ট অপেক্ষমাণ',
+    PAID: 'পরিশোধিত',
+    FAILED: 'পেমেন্ট ব্যর্থ',
+    REFUNDED: 'রিফান্ডেড'
+  };
+
   const getStepIndex = (status) => {
     switch (status) {
       case 'CONFIRMED':
-      case 'PENDING':
         return 0;
       case 'PROCESSING':
       case 'READY_FOR_DELIVERY':
@@ -74,11 +92,13 @@ export default function TrackOrderPage() {
       case 'DELIVERED':
         return 3;
       default:
-        return 0;
+        return -1;
     }
   };
 
-  const currentStep = order ? getStepIndex(order.status) : 0;
+  const currentStep = order ? getStepIndex(order.status) : -1;
+  const isInactiveStatus =
+    order && ['PENDING_PAYMENT', 'CANCELLED', 'REFUNDED'].includes(order.status);
 
   const steps = [
     { label: 'অর্ডার কনফার্মড', desc: 'অর্ডার গ্রহণ করা হয়েছে' },
@@ -90,7 +110,7 @@ export default function TrackOrderPage() {
   return (
     <div className="py-12 sm:py-16 font-bengali min-h-[85vh]">
       <div className="max-w-3xl mx-auto px-4">
-        
+
         {/* Header */}
         <div className="text-center space-y-3 mb-10">
           <div className="w-14 h-14 rounded-2xl bg-primary-light text-primary flex items-center justify-center mx-auto shadow-sm">
@@ -167,7 +187,7 @@ export default function TrackOrderPage() {
         {/* Order Tracking Result View */}
         {order && (
           <div className="card-luxury p-6 sm:p-8 bg-white border border-[#E8DDD9] shadow-luxury space-y-8 animate-fade-in">
-            
+
             {/* Top Order Summary Bar */}
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-[#F0E6E3] pb-6">
               <div>
@@ -182,48 +202,58 @@ export default function TrackOrderPage() {
                 </p>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-primary-light text-primary border border-primary/20">
-                  {order.status}
+                  {STATUS_LABELS_BN[order.status] || order.status}
+                </span>
+                <span className="px-3 py-1.5 rounded-full text-[11px] font-semibold bg-surface-soft text-main-muted border border-[#E8DDD9]">
+                  {PAYMENT_LABELS_BN[order.paymentStatus] || order.paymentStatus}
                 </span>
               </div>
             </div>
 
-            {/* 4-Stage Visual Timeline */}
-            <div className="py-4">
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-2 relative">
-                {steps.map((step, idx) => {
-                  const isCompleted = idx <= currentStep;
-                  const isCurrent = idx === currentStep;
+            {isInactiveStatus ? (
+              <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs sm:text-sm">
+                {order.status === 'PENDING_PAYMENT'
+                  ? 'এই অর্ডারটির অনলাইন পেমেন্ট এখনো সম্পন্ন হয়নি। পেমেন্ট নিশ্চিত হলে ডেলিভারি প্রক্রিয়া শুরু হবে।'
+                  : order.status === 'CANCELLED'
+                    ? 'এই অর্ডারটি বাতিল করা হয়েছে।'
+                    : 'এই অর্ডারটির অর্থ রিফান্ড করা হয়েছে।'}
+              </div>
+            ) : (
+              <div className="py-4">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-2 relative">
+                  {steps.map((step, idx) => {
+                    const isCompleted = idx <= currentStep;
+                    const isCurrent = idx === currentStep;
 
-                  return (
-                    <div key={idx} className="flex flex-col items-center text-center relative z-10">
-                      <div
-                        className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold transition-all ${
-                          isCompleted
+                    return (
+                      <div key={idx} className="flex flex-col items-center text-center relative z-10">
+                        <div
+                          className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold transition-all ${isCompleted
                             ? 'bg-primary text-white shadow-soft ring-4 ring-primary/20'
                             : 'bg-[#FCF9F8] border-2 border-[#D9C8C4] text-main-muted'
-                        }`}
-                      >
-                        {isCompleted ? <CheckCircle2 size={18} /> : toBengaliNumber(idx + 1)}
+                            }`}
+                        >
+                          {isCompleted ? <CheckCircle2 size={18} /> : toBengaliNumber(idx + 1)}
+                        </div>
+                        <h4
+                          className={`text-xs font-bold mt-2.5 ${isCurrent ? 'text-primary' : isCompleted ? 'text-main-text' : 'text-main-muted'
+                            }`}
+                        >
+                          {step.label}
+                        </h4>
+                        <p className="text-[11px] text-main-muted mt-0.5">{step.desc}</p>
                       </div>
-                      <h4
-                        className={`text-xs font-bold mt-2.5 ${
-                          isCurrent ? 'text-primary' : isCompleted ? 'text-main-text' : 'text-main-muted'
-                        }`}
-                      >
-                        {step.label}
-                      </h4>
-                      <p className="text-[11px] text-main-muted mt-0.5">{step.desc}</p>
-                    </div>
-                  );
-                })}
+                    );
+                  })}
+                </div>
               </div>
-            </div>
+            )}
 
             {/* Ordered Items Preview */}
             <div className="border-t border-[#F0E6E3] pt-6 space-y-3">
-              <h3 className="text-xs font-bold text-main-text uppercase tracking-wider">
+              <h3 className="text-xs font-bold text-main-text">
                 অর্ডারের ফুল ও উপহার সামগ্রী
               </h3>
               <div className="divide-y divide-[#F0E6E3]">

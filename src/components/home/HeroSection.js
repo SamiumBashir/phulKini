@@ -11,13 +11,13 @@ export default function HeroSection() {
     <section className="relative overflow-hidden pt-6 pb-12 sm:pb-20 font-bengali">
       <div className="max-w-container mx-auto px-4 md:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          
+
           {/* Left Column: Hero Copy (7 cols) */}
           <div className="lg:col-span-7 space-y-6 text-left">
-            
+
             {/* Eyebrow Pill */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary-light/80 border border-primary-light text-primary text-xs sm:text-sm font-semibold animate-fade-in shadow-soft-sm">
-              <Sparkles size={14} className="text-primary animate-pulse-subtle" />
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary-light/80 border border-primary-light text-primary text-xs sm:text-sm font-semibold shadow-soft-sm">
+              <Sparkles size={14} className="text-primary" />
               <span>তাজা ফুল, সুন্দর অনুভূতি</span>
             </div>
 
@@ -72,21 +72,21 @@ export default function HeroSection() {
                 <span className="w-7 h-7 rounded-full bg-primary-light text-primary flex items-center justify-center shrink-0">
                   <Truck size={14} />
                 </span>
-                <span className="font-medium leading-snug">৩ ঘণ্টায় এক্সপ্রেস ডেলিভারি</span>
+                <span className="font-small leading-snug">৩ ঘণ্টায় এক্সপ্রেস ডেলিভারি</span>
               </div>
 
               <div className="flex items-center gap-2">
                 <span className="w-7 h-7 rounded-full bg-primary-light text-primary flex items-center justify-center shrink-0">
                   <Flower2 size={14} />
                 </span>
-                <span className="font-medium leading-snug">১০০% ফার্ম ফ্রেশ ফুলের গ্যারান্টি</span>
+                <span className="font-small leading-snug">১০০% ফার্ম ফ্রেশ ফুলের গ্যারান্টি</span>
               </div>
 
               <div className="flex items-center gap-2">
                 <span className="w-7 h-7 rounded-full bg-primary-light text-primary flex items-center justify-center shrink-0">
                   <ShieldCheck size={14} />
                 </span>
-                <span className="font-medium leading-snug">নিরাপদ ও যত্নশীল প্যাকেজিং</span>
+                <span className="font-small leading-snug">নিরাপদ ও যত্নশীল প্যাকেজিং</span>
               </div>
             </div>
           </div>
@@ -94,7 +94,7 @@ export default function HeroSection() {
           {/* Right Column: Hero Visual Bouquet Composition (5 cols) */}
           <div className="lg:col-span-5 relative">
             <div className="relative mx-auto max-w-md lg:max-w-none">
-              
+
               {/* Main Bouquet Card */}
               <div className="relative rounded-[28px] overflow-hidden border-2 border-border-muted bg-surface-white shadow-soft-xl group">
                 <div className="relative w-full aspect-[4/5]">
@@ -104,14 +104,14 @@ export default function HeroSection() {
                     fill
                     priority
                     sizes="(max-width: 640px) 90vw, (max-width: 1024px) 50vw, 480px"
-                    className="object-cover transition-transform duration-700 group-hover:scale-105"
+                    className="object-cover"
                   />
                 </div>
 
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent pointer-events-none" />
 
                 <div className="absolute bottom-5 left-5 right-5 text-white">
-                  <span className="text-[11px] bg-primary/90 text-primary-light px-2.5 py-0.5 rounded-full uppercase tracking-wider font-semibold font-sans">
+                  <span className="text-[11px] bg-primary/90 text-primary-light px-2.5 py-0.5 rounded-full font-semibold">
                     সিগনেচার বুটিক কালেকশন
                   </span>
                   <h3 className="text-xl sm:text-2xl font-bold mt-1.5">মিডনাইট রোমান্স বুকে</h3>
@@ -120,7 +120,7 @@ export default function HeroSection() {
               </div>
 
               {/* Floating Review Badge */}
-              <div className="absolute -bottom-5 -left-4 sm:-left-6 bg-surface-white/95 backdrop-blur-md p-3.5 sm:p-4 rounded-2xl border border-border-muted shadow-soft-lg flex items-center gap-3 animate-float">
+              <div className="absolute -bottom-5 right-4 sm:right-6 bg-surface-white/95 backdrop-blur-md p-3.5 sm:p-4 rounded-2xl border border-border-muted shadow-soft-lg flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white font-bold text-sm">
                   ★ ৪.৯
                 </div>
@@ -138,10 +138,10 @@ export default function HeroSection() {
               </div>
 
               {/* Floating Freshness Tag */}
-              <div className="absolute -top-4 -right-3 sm:-right-4 bg-surface-white p-3 rounded-2xl border border-border-muted shadow-soft flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-emerald-500 animate-ping" />
-                <span className="text-xs font-bold text-main-text">আজকের স্টক সতেজ 🌿</span>
-              </div>
+              {/* <div className="absolute -top-4 -right-3 sm:-right-4 bg-surface-white p-3 rounded-2xl border border-border-muted shadow-soft flex items-center gap-2">
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+                <span className="text-xs font-bold text-main-text">আজকের স্পেশাল</span>
+              </div> */}
             </div>
           </div>
         </div>

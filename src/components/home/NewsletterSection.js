@@ -17,7 +17,7 @@ export default function NewsletterSection() {
     }
 
     setIsSubscribed(true);
-    addToast('অভিনন্দন! ১০% ডিসকাউন্ট ভাউচার আপনার ইমেইলে পাঠানো হয়েছে 🎉', 'success');
+    addToast('অভিনন্দন! ১০% ডিসকাউন্ট ভাউচার আপনার ইমেইলে পাঠানো হয়েছে', 'success');
   };
 
   return (

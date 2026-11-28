@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { useToast } from './ToastContext';
 
 const CartContext = createContext();
@@ -42,8 +42,16 @@ export function CartProvider({ children }) {
   // Add Item to Cart
   const addItem = (product, quantity = 1, options = {}) => {
     setItems((prevItems) => {
+      const customConfig = options.customBouquetConfig || product.customBouquetConfig || null;
+      const customDetails = options.customDetails || product.customDetails || null;
       const cartId = options.customId || `${product.id || product.slug}`;
       const existingIndex = prevItems.findIndex((item) => item.cartId === cartId);
+
+      const normalizedImages = Array.isArray(product.images)
+        ? product.images.map((img) => (typeof img === 'string' ? img : img?.url || '')).filter(Boolean)
+        : product.image
+        ? [product.image]
+        : [];
 
       if (existingIndex > -1) {
         const newItems = [...prevItems];
@@ -56,17 +64,19 @@ export function CartProvider({ children }) {
         const newItem = {
           cartId,
           id: product.id || product._id,
-          productId: product.id || product._id,
+          productId: customConfig ? null : product.id || product._id || product.slug,
           slug: product.slug,
           name: product.name,
           englishName: product.englishName || '',
           price: product.price,
           originalPrice: product.originalPrice || null,
-          image: product.images && product.images[0] ? product.images[0] : product.image,
-          images: product.images || [product.image],
+          image: normalizedImages[0] || product.image || '',
+          images: normalizedImages,
           category: product.category,
+          categoryName: product.categoryName || '',
           quantity,
-          customDetails: options.customDetails || null
+          customBouquetConfig: customConfig,
+          customDetails
         };
         return [...prevItems, newItem];
       }
@@ -93,10 +103,10 @@ export function CartProvider({ children }) {
   };
 
   // Clear Cart
-  const clearCart = () => {
+  const clearCart = useCallback(() => {
     setItems([]);
     setAppliedCoupon(null);
-  };
+  }, []);
 
   // Server-Validated Coupon Apply
   const applyCouponCode = async (code) => {

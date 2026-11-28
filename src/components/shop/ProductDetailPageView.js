@@ -31,8 +31,7 @@ export default function ProductDetailPageView({ productId }) {
   const { addToCart, openCartDrawer } = useCart();
   const { isInWishlist, toggleWishlist } = useWishlist();
 
-  const product =
-    products.find((p) => p.slug === productId || p.id === productId) || products[0];
+  const product = products.find((p) => p.slug === productId || p.id === productId) || null;
 
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
@@ -81,7 +80,7 @@ export default function ProductDetailPageView({ productId }) {
   return (
     <div className="py-8 sm:py-12 font-bengali">
       <div className="max-w-container mx-auto px-4 md:px-8 space-y-12">
-        
+
         {/* Breadcrumb / Back Link */}
         <div className="flex items-center gap-2 text-xs text-main-muted">
           <Link href="/" className="hover:text-primary">হোম</Link>
@@ -93,23 +92,25 @@ export default function ProductDetailPageView({ productId }) {
 
         {/* Main Product Details Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          
+
           {/* Left Column: Gallery (6 cols) */}
           <div className="lg:col-span-6 space-y-4">
             <div className="relative aspect-square rounded-3xl overflow-hidden bg-surface-soft border border-border-muted shadow-soft">
               <img
-                src={product.images ? product.images[activeImageIndex] : product.images[0]}
+                src={(() => {
+                  const target = product.images?.[activeImageIndex] || product.images?.[0];
+                  return typeof target === 'string' ? target : target?.url || product.image || '/images/products/midnight-romance.jpg';
+                })()}
                 alt={product.name}
                 className="w-full h-full object-cover"
               />
 
               <button
                 onClick={() => toggleWishlist(product)}
-                className={`absolute top-4 right-4 w-10 h-10 rounded-full flex items-center justify-center shadow-soft transition-colors ${
-                  isFavorite
-                    ? 'bg-primary text-white'
-                    : 'bg-white/90 text-main-muted hover:text-primary'
-                }`}
+                className={`absolute top-4 right-4 w-10 h-10 rounded-full flex items-center justify-center shadow-soft transition-colors ${isFavorite
+                  ? 'bg-primary text-white'
+                  : 'bg-white/90 text-main-muted hover:text-primary'
+                  }`}
                 aria-label="Wishlist"
               >
                 <Heart size={20} className={isFavorite ? 'fill-white' : ''} />
@@ -125,23 +126,25 @@ export default function ProductDetailPageView({ productId }) {
             {/* Thumbnails */}
             {product.images && product.images.length > 1 && (
               <div className="grid grid-cols-3 gap-3">
-                {product.images.map((img, idx) => (
-                  <button
-                    key={idx}
-                    onClick={() => setActiveImageIndex(idx)}
-                    className={`aspect-square rounded-2xl overflow-hidden border-2 transition-all ${
-                      activeImageIndex === idx
+                {product.images.map((img, idx) => {
+                  const thumbSrc = typeof img === 'string' ? img : img?.url || product.image || '/images/products/midnight-romance.jpg';
+                  return (
+                    <button
+                      key={idx}
+                      onClick={() => setActiveImageIndex(idx)}
+                      className={`aspect-square rounded-2xl overflow-hidden border-2 transition-[border-color,opacity,box-shadow] ${activeImageIndex === idx
                         ? 'border-primary shadow-soft'
                         : 'border-border-subtle opacity-70 hover:opacity-100'
-                    }`}
-                  >
-                    <img
-                      src={img}
-                      alt={`${product.name || 'ফুলের তোড়া'} ছবি ${toBengaliNumber(idx + 1)}`}
-                      className="w-full h-full object-cover"
-                    />
-                  </button>
-                ))}
+                        }`}
+                    >
+                      <img
+                        src={thumbSrc}
+                        alt={`${product.name || 'ফুলের তোড়া'} ছবি ${toBengaliNumber(idx + 1)}`}
+                        className="w-full h-full object-cover"
+                      />
+                    </button>
+                  );
+                })}
               </div>
             )}
           </div>

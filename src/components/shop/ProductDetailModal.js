@@ -121,9 +121,12 @@ export default function ProductDetailModal({ product, onClose }) {
             {/* Main Active Image */}
             <div className="relative aspect-square rounded-2xl overflow-hidden bg-surface-soft border border-border-muted">
               <img
-                src={product.images ? product.images[activeImageIndex] : product.images[0]}
+                src={(() => {
+                  const target = product.images?.[activeImageIndex] || product.images?.[0];
+                  return typeof target === 'string' ? target : target?.url || product.image || '/images/products/midnight-romance.jpg';
+                })()}
                 alt={product.name}
-                className="w-full h-full object-cover transition-all duration-300"
+                className="w-full h-full object-cover transition-opacity duration-300"
               />
               
               {/* Badges */}
@@ -135,7 +138,7 @@ export default function ProductDetailModal({ product, onClose }) {
                 )}
                 {product.isBestseller && (
                   <span className="bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-bold px-2 py-0.5 rounded-full shadow-soft-sm">
-                    বেস্টসেলার ✨
+                    বেস্টসেলার
                   </span>
                 )}
               </div>
@@ -157,23 +160,26 @@ export default function ProductDetailModal({ product, onClose }) {
             {/* Thumbnails */}
             {product.images && product.images.length > 1 && (
               <div className="grid grid-cols-3 gap-2.5">
-                {product.images.map((img, idx) => (
-                  <button
-                    key={idx}
-                    onClick={() => setActiveImageIndex(idx)}
-                    className={`aspect-square rounded-xl overflow-hidden border-2 transition-all ${
-                      activeImageIndex === idx
-                        ? 'border-primary shadow-soft-sm scale-95'
-                        : 'border-border-subtle opacity-70 hover:opacity-100'
-                    }`}
-                  >
-                    <img
-                      src={img}
-                      alt={`${product.name} থাম্বনেইল ${toBengaliNumber(idx + 1)}`}
-                      className="w-full h-full object-cover"
-                    />
-                  </button>
-                ))}
+                {product.images.map((img, idx) => {
+                  const thumbSrc = typeof img === 'string' ? img : img?.url || product.image || '/images/products/midnight-romance.jpg';
+                  return (
+                    <button
+                      key={idx}
+                      onClick={() => setActiveImageIndex(idx)}
+                      className={`aspect-square rounded-xl overflow-hidden border-2 transition-[border-color,opacity,box-shadow] ${
+                        activeImageIndex === idx
+                          ? 'border-primary shadow-soft-sm'
+                          : 'border-border-subtle opacity-70 hover:opacity-100'
+                      }`}
+                    >
+                      <img
+                        src={thumbSrc}
+                        alt={`${product.name} থাম্বনেইল ${toBengaliNumber(idx + 1)}`}
+                        className="w-full h-full object-cover"
+                      />
+                    </button>
+                  );
+                })}
               </div>
             )}
 

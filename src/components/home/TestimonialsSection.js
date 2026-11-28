@@ -9,10 +9,10 @@ export default function TestimonialsSection() {
   return (
     <section className="py-12 sm:py-20 font-bengali">
       <div className="max-w-container mx-auto px-4 md:px-8">
-        
+
         {/* Header */}
         <div className="text-center max-w-xl mx-auto mb-12">
-          <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary uppercase tracking-wider mb-1">
+          <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary mb-1">
             <Sparkles size={13} />
             গ্রাহকদের হৃদয়ছোঁয়া অভিজ্ঞতা
           </span>

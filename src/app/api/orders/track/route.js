@@ -6,7 +6,7 @@ export const POST = withApiHandler(async (request, context, requestId) => {
   const ip = getClientIp(request);
 
   // Rate limit: 20 tracking queries per minute per IP
-  const rateLimit = await checkRateLimit(`order_track:${ip}`, 20, 60);
+  const rateLimit = await checkRateLimit(`order_track:${ip}`, 20, 60, { sensitive: true });
   if (!rateLimit.allowed) {
     return errorResponse(
       'অতিরিক্ত ট্র্যাকিং অনুরোধ! অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।',

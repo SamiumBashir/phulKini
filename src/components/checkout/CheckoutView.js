@@ -1,38 +1,46 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useCart } from '@/context/CartContext';
 import { useToast } from '@/context/ToastContext';
 import { formatBengaliPrice, toBengaliNumber, DELIVERY_SLOTS } from '@/utils/bengaliUtils';
 import {
   Truck,
   CreditCard,
-  ShieldCheck,
-  Calendar,
-  Clock,
-  User,
-  Phone,
-  MapPin,
-  MessageSquare,
   ArrowRight,
   ChevronLeft,
   Lock,
-  Loader2
+  Loader2,
+  AlertCircle
 } from 'lucide-react';
+
+const PAYMENT_ERROR_MESSAGES_BN = {
+  payment_failed: 'পেমেন্ট সম্পন্ন হয়নি। অনুগ্রহ করে আবার চেষ্টা করুন অথবা ক্যাশ অন ডেলিভারি বেছে নিন।',
+  payment_cancelled: 'আপনি পেমেন্ট প্রক্রিয়াটি বাতিল করেছেন। আপনার কার্টের পণ্যগুলো সুরক্ষিত আছে।',
+  payment_verification_failed: 'পেমেন্ট ভেরিফিকেশন সম্পন্ন করা যায়নি। টাকা কাটা হয়ে থাকলে আমাদের হেল্পলাইনে যোগাযোগ করুন।',
+  invalid_callback: 'পেমেন্ট গেটওয়ে থেকে অসম্পূর্ণ বা অবৈধ তথ্য পাওয়া গেছে।',
+  order_not_found: 'সংশ্লিষ্ট অর্ডারটি খুঁজে পাওয়া যায়নি।',
+  payment_error: 'পেমেন্ট প্রক্রিয়ায় সাময়িক সমস্যা হয়েছে। অনুগ্রহ করে পুনরায় চেষ্টা করুন।'
+};
+
+function generateClientIdempotencyKey() {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return `pk_${Date.now()}_${Math.random().toString(36).slice(2, 12)}`;
+}
 
 export default function CheckoutView() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const {
     items,
     subtotal,
-    deliveryFee,
     discountAmount,
-    grandTotal,
     appliedCoupon,
-    clearCart,
-    setLastCompletedOrder
+    clearCart
   } = useCart();
   const { addToast } = useToast();
 
@@ -48,13 +56,45 @@ export default function CheckoutView() {
     deliverySlot: 'morning',
     giftMessage: '',
     instructions: '',
-    paymentMethod: 'cod', // 'bkash', 'nagad', 'card', 'cod'
-    bkashNumber: '',
-    nagadNumber: ''
+    paymentMethod: 'cod'
   });
 
   const [errors, setErrors] = useState({});
+  const [submitError, setSubmitError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Synchronous submit lock & idempotency key prevent duplicate submissions
+  const submitLockRef = useRef(false);
+  const idempotencyKeyRef = useRef(generateClientIdempotencyKey());
+
+  // Surface Bengali payment callback errors without losing cart state
+  useEffect(() => {
+    const errorCode = searchParams.get('error');
+    if (errorCode) {
+      const bnMsg =
+        PAYMENT_ERROR_MESSAGES_BN[errorCode] ||
+        'পেমেন্ট সম্পন্ন করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।';
+      setSubmitError(bnMsg);
+      addToast(bnMsg, 'error');
+      // Generate fresh idempotency key for a retry after failed gateway redirect
+      idempotencyKeyRef.current = generateClientIdempotencyKey();
+    }
+  }, [searchParams, addToast]);
+
+  // Reset idempotency key if user modifies cart items, coupon, or payment method
+  useEffect(() => {
+    idempotencyKeyRef.current = generateClientIdempotencyKey();
+  }, [items, appliedCoupon, formData.paymentMethod, formData.deliverySlot]);
+
+  // Compute delivery zone & fee matching server calculateOrder rules
+  const deliveryZone = formData.deliverySlot === 'midnight' ? 'dhaka_midnight' : 'dhaka_inside';
+  const effectiveDeliveryFee =
+    subtotal >= 5000 || subtotal === 0
+      ? 0
+      : deliveryZone === 'dhaka_midnight'
+        ? 300
+        : 120;
+  const effectiveGrandTotal = Math.max(0, subtotal + effectiveDeliveryFee - discountAmount);
 
   const paymentOptions = [
     {
@@ -93,11 +133,16 @@ export default function CheckoutView() {
 
   const validateForm = () => {
     const errs = {};
-    if (!formData.fullName.trim()) errs.fullName = 'আপনার পূর্ণ নাম লিখুন';
-    if (!formData.phone.trim() || formData.phone.length < 11) {
+    if (!formData.fullName.trim() || formData.fullName.trim().length < 2) {
+      errs.fullName = 'আপনার পূর্ণ নাম লিখুন (কমপক্ষে ২ অক্ষর)';
+    }
+    const phoneDigits = formData.phone.replace(/[^0-9]/g, '');
+    if (!phoneDigits || phoneDigits.length < 11) {
       errs.phone = 'সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (যেমন: 017xxxxxxxx)';
     }
-    if (!formData.address.trim()) errs.address = 'বিস্তারিত ডেলিভারি ঠিকানা লিখুন';
+    if (!formData.address.trim() || formData.address.trim().length < 5) {
+      errs.address = 'বিস্তারিত ডেলিভারি ঠিকানা লিখুন';
+    }
     if (!formData.deliveryDate) errs.deliveryDate = 'ডেলিভারি তারিখ নির্বাচন করুন';
 
     setErrors(errs);
@@ -106,22 +151,27 @@ export default function CheckoutView() {
 
   const handlePlaceOrder = async (e) => {
     e.preventDefault();
+    if (isSubmitting || submitLockRef.current) return;
+
+    setSubmitError('');
     if (!validateForm()) {
       addToast('অনুগ্রহ করে প্রয়োজনীয় তথ্য সঠিকভাবে পূরণ করুন', 'error');
       return;
     }
 
+    submitLockRef.current = true;
     setIsSubmitting(true);
 
     try {
       const orderPayload = {
         items: items.map((it) => ({
-          productId: it.productId || it.id,
+          productId: it.customBouquetConfig ? null : it.productId || it.id,
           name: it.name,
           englishName: it.englishName || '',
           price: it.price,
           quantity: it.quantity,
-          images: it.images || (it.image ? [it.image] : [])
+          images: it.images || (it.image ? [it.image] : []),
+          ...(it.customBouquetConfig ? { customBouquetConfig: it.customBouquetConfig } : {})
         })),
         delivery: {
           name: formData.fullName.trim(),
@@ -130,6 +180,7 @@ export default function CheckoutView() {
           address: formData.address.trim(),
           area: formData.area,
           city: formData.city,
+          zone: deliveryZone,
           date: formData.deliveryDate,
           timeSlot: formData.deliverySlot,
           giftMessage: formData.giftMessage.trim(),
@@ -141,53 +192,64 @@ export default function CheckoutView() {
 
       const res = await fetch('/api/orders', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'Idempotency-Key': idempotencyKeyRef.current
+        },
         body: JSON.stringify(orderPayload)
       });
 
       const data = await res.json();
 
-      if (data.success && data.order) {
-        // Trigger celebratory confetti dynamically
-        try {
-          const confetti = (await import('canvas-confetti')).default;
-          confetti({ particleCount: 100, spread: 80, origin: { y: 0.6 } });
-        } catch (e) {}
-
-        const completedOrderData = {
-          orderId: data.order.orderNumber,
-          items: [...items],
-          subtotal,
-          deliveryFee,
-          discountAmount,
-          grandTotal: data.order.total,
-          coupon: appliedCoupon ? appliedCoupon.code : null,
-          deliveryInfo: { ...formData },
-          createdAt: new Date().toISOString(),
-          status: 'confirmed'
-        };
-
-        setLastCompletedOrder(completedOrderData);
-        try {
-          localStorage.setItem('phul_kini_last_order', JSON.stringify(completedOrderData));
-        } catch (e) {}
-
-        clearCart();
-        addToast('আপনার অর্ডার সফলভাবে নিশ্চিত করা হয়েছে! 🌸', 'success');
-
-        // Check if online payment redirect is needed
-        if (data.paymentRedirectUrl && formData.paymentMethod !== 'cod') {
-          window.location.href = data.paymentRedirectUrl;
-        } else {
-          router.push(`/order-confirmation?orderId=${data.order.orderNumber}`);
+      if (!res.ok || !data.success || !data.order) {
+        const msg = data.message || 'অর্ডার প্রসেস করতে সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।';
+        setSubmitError(msg);
+        addToast(msg, 'error');
+        // Refresh key if server rejected the request (400/409/422) so corrected retry can proceed
+        if (res.status >= 400 && res.status < 500) {
+          idempotencyKeyRef.current = generateClientIdempotencyKey();
         }
-      } else {
-        addToast(data.message || 'অর্ডার প্রসেস করতে সমস্যা হয়েছে', 'error');
+        return;
       }
+
+      // Store guest access token in sessionStorage for legitimate order confirmation lookup
+      if (data.orderAccessToken) {
+        try {
+          sessionStorage.setItem(`phulkini_order_token_${data.order.orderNumber}`, data.orderAccessToken);
+        } catch (e) { }
+      }
+
+      const isOnlinePayment = ['bkash', 'nagad', 'card'].includes(formData.paymentMethod);
+
+      if (isOnlinePayment) {
+        if (!data.paymentRedirectUrl) {
+          const msg = 'পেমেন্ট গেটওয়ে লিংক তৈরি করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।';
+          setSubmitError(msg);
+          addToast(msg, 'error');
+          return;
+        }
+        // Keep cart intact until SSLCOMMERZ callback verifies payment; redirect immediately
+        addToast('নিরাপদ পেমেন্ট গেটওয়েতে পাঠানো হচ্ছে...', 'info');
+        window.location.href = data.paymentRedirectUrl;
+        return;
+      }
+
+      // COD order confirmed server-side: safe to celebrate, clear cart, and navigate
+      try {
+        const confetti = (await import('canvas-confetti')).default;
+        confetti({ particleCount: 100, spread: 80, origin: { y: 0.6 } });
+      } catch (e) { }
+
+      clearCart();
+      addToast('আপনার ক্যাশ অন ডেলিভারি অর্ডার সফলভাবে নিশ্চিত হয়েছে! 🌸', 'success');
+      router.push(`/order-confirmation?orderId=${encodeURIComponent(data.order.orderNumber)}`);
     } catch (err) {
       console.error('Order error:', err);
-      addToast('সার্ভারের সাথে যোগাযোগ স্থাপন করা সম্ভব হয়নি', 'error');
+      const msg = 'সার্ভারের সাথে যোগাযোগ স্থাপন করা সম্ভব হয়নি। অনুগ্রহ করে কিছুক্ষণ পর চেষ্টা করুন।';
+      setSubmitError(msg);
+      addToast(msg, 'error');
     } finally {
+      submitLockRef.current = false;
       setIsSubmitting(false);
     }
   };
@@ -196,6 +258,12 @@ export default function CheckoutView() {
     return (
       <div className="py-20 max-w-container mx-auto px-4 text-center font-bengali">
         <div className="max-w-md mx-auto card-luxury p-8 space-y-4">
+          {submitError && (
+            <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2 text-left">
+              <AlertCircle size={16} className="shrink-0 text-red-500" />
+              <span>{submitError}</span>
+            </div>
+          )}
           <h2 className="text-xl font-bold text-main-text">কোনো পণ্য কার্টে নেই</h2>
           <p className="text-xs text-main-muted">চেকআউট করতে প্রথমে কিছু ফুল পছন্দ করুন।</p>
           <Link href="/shop" className="btn-primary-burgundy text-xs py-2.5 px-6 inline-block">
@@ -209,11 +277,11 @@ export default function CheckoutView() {
   return (
     <div className="py-8 sm:py-12 font-bengali">
       <div className="max-w-container mx-auto px-4 md:px-8">
-        
+
         {/* Header */}
         <div className="mb-8 border-b border-border-subtle pb-4 flex items-center justify-between">
           <div>
-            <span className="text-xs text-primary font-semibold uppercase tracking-wider">
+            <span className="text-xs text-primary font-semibold">
               নিরাপদ চেকআউট
             </span>
             <h1 className="text-2xl sm:text-4xl font-bold text-main-text mt-0.5">
@@ -233,12 +301,19 @@ export default function CheckoutView() {
           </Link>
         </div>
 
+        {submitError && (
+          <div className="mb-6 p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm flex items-center gap-2.5">
+            <AlertCircle size={18} className="shrink-0 text-red-600" />
+            <span>{submitError}</span>
+          </div>
+        )}
+
         {/* 2-Column Responsive Checkout Grid */}
         <form onSubmit={handlePlaceOrder} className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          
+
           {/* Left Column: Delivery Info & Payment Methods (7 cols) */}
           <div className="lg:col-span-7 space-y-6">
-            
+
             {/* Section 1: Delivery Information */}
             <div className="card-luxury p-6 sm:p-7 space-y-5 bg-surface-white">
               <div className="flex items-center gap-2.5 border-b border-border-subtle pb-3">
@@ -261,9 +336,8 @@ export default function CheckoutView() {
                     placeholder="আপনার পুরো নাম লিখুন"
                     value={formData.fullName}
                     onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                    className={`w-full p-3 bg-surface-soft border rounded-xl text-main-text focus:outline-none focus:border-primary ${
-                      errors.fullName ? 'border-red-500 bg-red-50' : 'border-border-muted'
-                    }`}
+                    className={`w-full p-3 bg-surface-soft border rounded-xl text-main-text focus:outline-none focus:border-primary ${errors.fullName ? 'border-red-500 bg-red-50' : 'border-border-muted'
+                      }`}
                   />
                   {errors.fullName && (
                     <p className="text-[11px] text-red-600 mt-1">{errors.fullName}</p>
@@ -281,9 +355,8 @@ export default function CheckoutView() {
                       placeholder="০১৭১১-XXXXXX"
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                      className={`w-full p-3 bg-surface-soft border rounded-xl text-main-text font-sans focus:outline-none focus:border-primary ${
-                        errors.phone ? 'border-red-500 bg-red-50' : 'border-border-muted'
-                      }`}
+                      className={`w-full p-3 bg-surface-soft border rounded-xl text-main-text font-sans focus:outline-none focus:border-primary ${errors.phone ? 'border-red-500 bg-red-50' : 'border-border-muted'
+                        }`}
                     />
                     {errors.phone && (
                       <p className="text-[11px] text-red-600 mt-1">{errors.phone}</p>
@@ -314,9 +387,8 @@ export default function CheckoutView() {
                     placeholder="বিস্তারিত ঠিকানা (বাড়ি নম্বর, ফ্ল্যাট, রোড, এলাকা)"
                     value={formData.address}
                     onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                    className={`w-full p-3 bg-surface-soft border rounded-xl text-main-text focus:outline-none focus:border-primary resize-none ${
-                      errors.address ? 'border-red-500 bg-red-50' : 'border-border-muted'
-                    }`}
+                    className={`w-full p-3 bg-surface-soft border rounded-xl text-main-text focus:outline-none focus:border-primary resize-none ${errors.address ? 'border-red-500 bg-red-50' : 'border-border-muted'
+                      }`}
                   />
                   {errors.address && (
                     <p className="text-[11px] text-red-600 mt-1">{errors.address}</p>
@@ -369,11 +441,10 @@ export default function CheckoutView() {
                     {DELIVERY_SLOTS.map((slot) => (
                       <label
                         key={slot.id}
-                        className={`flex items-start gap-2.5 p-3 rounded-xl border cursor-pointer transition-all ${
-                          formData.deliverySlot === slot.id
-                            ? 'border-primary bg-primary-light/40 text-primary font-semibold'
-                            : 'border-border-subtle bg-surface-soft text-main-muted'
-                        }`}
+                        className={`flex items-start gap-2.5 p-3 rounded-xl border cursor-pointer transition-all ${formData.deliverySlot === slot.id
+                          ? 'border-primary bg-primary-light/40 text-primary font-semibold'
+                          : 'border-border-subtle bg-surface-soft text-main-muted'
+                          }`}
                       >
                         <input
                           type="radio"
@@ -425,11 +496,10 @@ export default function CheckoutView() {
                     <div
                       key={opt.id}
                       onClick={() => setFormData({ ...formData, paymentMethod: opt.id })}
-                      className={`p-4 rounded-2xl border cursor-pointer transition-all flex flex-col justify-between ${
-                        isSelected
-                          ? 'border-primary bg-primary-subtle shadow-soft ring-2 ring-primary/20'
-                          : 'border-border-subtle bg-surface-soft hover:border-border-muted'
-                      }`}
+                      className={`p-4 rounded-2xl border cursor-pointer transition-all flex flex-col justify-between ${isSelected
+                        ? 'border-primary bg-primary-subtle shadow-soft ring-2 ring-primary/20'
+                        : 'border-border-subtle bg-surface-soft hover:border-border-muted'
+                        }`}
                     >
                       <div className="flex items-start justify-between">
                         <div className="flex items-center gap-2.5">
@@ -464,24 +534,31 @@ export default function CheckoutView() {
 
               {/* Product Thumbnails List */}
               <div className="space-y-3 max-h-64 overflow-y-auto pr-1 divide-y divide-border-subtle">
-                {items.map((item) => (
-                  <div key={item.cartId} className="pt-3 first:pt-0 flex items-center gap-3">
-                    <img
-                      src={item.images ? item.images[0] : item.image}
-                      alt={item.name}
-                      className="w-14 h-14 rounded-xl object-cover border border-border-subtle shrink-0"
-                    />
-                    <div className="flex-1">
-                      <h4 className="text-xs font-bold text-main-text line-clamp-1">{item.name}</h4>
-                      <p className="text-[11px] text-main-muted">
-                        পরিমাণ: {toBengaliNumber(item.quantity)}
-                      </p>
+                {items.map((item) => {
+                  const rawImg = item.images?.[0] || item.image;
+                  const imgSrc =
+                    typeof rawImg === 'string'
+                      ? rawImg
+                      : rawImg?.url || '/images/products/midnight-romance.jpg';
+                  return (
+                    <div key={item.cartId} className="pt-3 first:pt-0 flex items-center gap-3">
+                      <img
+                        src={imgSrc}
+                        alt={item.name}
+                        className="w-14 h-14 rounded-xl object-cover border border-border-subtle shrink-0"
+                      />
+                      <div className="flex-1">
+                        <h4 className="text-xs font-bold text-main-text line-clamp-1">{item.name}</h4>
+                        <p className="text-[11px] text-main-muted">
+                          পরিমাণ: {toBengaliNumber(item.quantity)}
+                        </p>
+                      </div>
+                      <span className="text-xs font-bold text-primary">
+                        {formatBengaliPrice(item.price * item.quantity)}
+                      </span>
                     </div>
-                    <span className="text-xs font-bold text-primary">
-                      {formatBengaliPrice(item.price * item.quantity)}
-                    </span>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
 
               {/* Price Details */}
@@ -494,10 +571,10 @@ export default function CheckoutView() {
                 <div className="flex justify-between">
                   <span>ডেলিভারি চার্জ</span>
                   <span className="font-semibold text-main-text">
-                    {deliveryFee === 0 ? (
+                    {effectiveDeliveryFee === 0 ? (
                       <span className="text-accent-green font-bold">ফ্রি (০)</span>
                     ) : (
-                      formatBengaliPrice(deliveryFee)
+                      formatBengaliPrice(effectiveDeliveryFee)
                     )}
                   </span>
                 </div>
@@ -511,7 +588,7 @@ export default function CheckoutView() {
 
                 <div className="pt-3 border-t border-border-muted flex justify-between items-baseline">
                   <span className="text-base font-bold text-main-text">সর্বমোট বিল</span>
-                  <span className="text-2xl font-bold text-primary">{formatBengaliPrice(grandTotal)}</span>
+                  <span className="text-2xl font-bold text-primary">{formatBengaliPrice(effectiveGrandTotal)}</span>
                 </div>
               </div>
 
@@ -524,11 +601,19 @@ export default function CheckoutView() {
                 {isSubmitting ? (
                   <span className="flex items-center gap-2">
                     <Loader2 size={18} className="animate-spin" />
-                    <span>অর্ডার নিশ্চিত করা হচ্ছে...</span>
+                    <span>
+                      {formData.paymentMethod === 'cod'
+                        ? 'অর্ডার নিশ্চিত করা হচ্ছে...'
+                        : 'পেমেন্ট গেটওয়েতে নেওয়া হচ্ছে...'}
+                    </span>
                   </span>
                 ) : (
                   <>
-                    <span>অর্ডার কনফার্ম করুন</span>
+                    <span>
+                      {formData.paymentMethod === 'cod'
+                        ? 'অর্ডার কনফার্ম করুন'
+                        : 'পেমেন্টে এগিয়ে যান'}
+                    </span>
                     <ArrowRight size={18} />
                   </>
                 )}
@@ -537,10 +622,10 @@ export default function CheckoutView() {
               <div className="pt-2 text-center text-xs text-main-muted space-y-1">
                 <div className="flex items-center justify-center gap-1 text-[11px] text-accent-green font-medium">
                   <Lock size={13} />
-                  <span>🔒 নিরাপদ 256-bit এনক্রিপশন পেমেন্ট</span>
+                  <span>নিরাপদ 256-bit এনক্রিপশন পেমেন্ট</span>
                 </div>
                 <p className="text-[10px] text-main-subtle">
-                  অর্ডার কনফার্ম করার সাথে সাথে ফোনে কনফার্মেশন এসএমএস পাবেন।
+                  অনলাইন পেমেন্টের ক্ষেত্রে পেমেন্ট ভেরিফিকেশনের পর অর্ডার নিশ্চিত হবে।
                 </p>
               </div>
             </div>

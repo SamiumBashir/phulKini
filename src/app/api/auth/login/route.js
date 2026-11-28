@@ -9,8 +9,8 @@ export const POST = withApiHandler(async (request, context, requestId) => {
   const ip = getClientIp(request);
   const userAgent = request.headers.get('user-agent') || '';
 
-  // Rate limit: 5 login attempts per 15 minutes per IP
-  const rateLimit = await checkRateLimit(`login:${ip}`, 5, 900);
+  // Rate limit: 5 login attempts per 15 minutes per IP (sensitive endpoint)
+  const rateLimit = await checkRateLimit(`login:${ip}`, 5, 900, { sensitive: true });
   if (!rateLimit.allowed) {
     return errorResponse(
       `অতিরিক্ত চেষ্টার কারণে লগইন সাময়িকভাবে স্থগিত। অনুগ্রহ করে ${rateLimit.resetIn} সেকেন্ড পর আবার চেষ্টা করুন।`,

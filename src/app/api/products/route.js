@@ -13,8 +13,8 @@ export const GET = withApiHandler(async (request) => {
   const maxPrice = searchParams.get('maxPrice');
   const inStockOnly = searchParams.get('inStock') === 'true';
   const sortBy = searchParams.get('sortBy') || 'popular';
-  const limit = Math.min(100, parseInt(searchParams.get('limit') || '50', 10));
-  const skip = Math.max(0, parseInt(searchParams.get('skip') || '0', 10));
+  const limit = searchParams.get('limit') ?? undefined;
+  const skip = searchParams.get('skip') ?? undefined;
 
   const result = await getProducts({
     category,
@@ -52,7 +52,10 @@ export const POST = withApiHandler(async (request, context, requestId) => {
 
   return successResponse(
     {
-      product,
+      product: {
+        ...product.toObject(),
+        id: product._id.toString()
+      },
       message: 'পণ্যটি সফলভাবে যুক্ত হয়েছে! 🌸'
     },
     201

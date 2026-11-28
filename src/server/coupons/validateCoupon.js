@@ -9,16 +9,22 @@ import Coupon from '../../models/Coupon.js';
  * @param {number} params.orderSubtotal - Order subtotal in BDT
  * @returns {Promise<{ valid: boolean, code?: string, type?: string, discount: number, message: string }>}
  */
-export async function validateCoupon({ code, orderSubtotal = 0 }) {
+export async function validateCoupon({
+  code,
+  orderSubtotal = 0,
+  session = null,
+  couponModel = Coupon,
+  connectFn = connectToDatabase
+}) {
   if (!code || typeof code !== 'string') {
     return { valid: false, discount: 0, message: 'কুপন কোড প্রদান করুন' };
   }
 
   try {
-    await connectToDatabase();
+    await connectFn();
 
     const normalizedCode = code.trim().toUpperCase();
-    const coupon = await Coupon.findOne({ code: normalizedCode });
+    const coupon = await couponModel.findOne({ code: normalizedCode }).session(session);
 
     if (!coupon) {
       return { valid: false, discount: 0, message: 'অবৈধ কুপন কোড! অনুগ্রহ করে সঠিক কোড দিন।' };

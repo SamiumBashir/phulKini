@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 
 export default function ShopCatalogView() {
-  const { products } = useProducts();
+  const { products, fetchError, refreshProducts } = useProducts();
   const searchParams = useSearchParams();
   const categoryParam = searchParams.get('category');
   const occasionParam = searchParams.get('occasion');
@@ -56,9 +56,9 @@ export default function ShopCatalogView() {
       const q = searchQuery.toLowerCase().trim();
       list = list.filter(
         (p) =>
-          p.name.toLowerCase().includes(q) ||
-          p.englishName.toLowerCase().includes(q) ||
-          p.categoryName.toLowerCase().includes(q) ||
+          (p.name || '').toLowerCase().includes(q) ||
+          (p.englishName || '').toLowerCase().includes(q) ||
+          (p.categoryName || '').toLowerCase().includes(q) ||
           (p.shortDescription && p.shortDescription.toLowerCase().includes(q))
       );
     }
@@ -121,7 +121,7 @@ export default function ShopCatalogView() {
         {/* Page Title & Breadcrumb Header */}
         <div className="mb-8 border-b border-border-subtle pb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <span className="text-xs text-primary font-semibold uppercase tracking-wider">
+            <span className="text-xs text-primary font-semibold">
               ফুল কিনি ক্যাটালগ
             </span>
             <h1 className="text-3xl sm:text-4xl font-bold text-main-text mt-1">
@@ -299,6 +299,17 @@ export default function ShopCatalogView() {
 
           {/* Products Grid (9 cols on desktop) */}
           <div className="lg:col-span-9">
+            {fetchError && (
+              <div className="mb-4 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center justify-between gap-3">
+                <span>⚠️ {fetchError}</span>
+                <button
+                  onClick={refreshProducts}
+                  className="font-bold underline shrink-0 cursor-pointer"
+                >
+                  পুনরায় চেষ্টা করুন
+                </button>
+              </div>
+            )}
             {filteredProducts.length === 0 ? (
               <div className="card-luxury p-12 text-center space-y-4">
                 <div className="w-16 h-16 rounded-full bg-surface-soft mx-auto flex items-center justify-center text-3xl">

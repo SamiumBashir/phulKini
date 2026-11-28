@@ -1,5 +1,8 @@
+import { PHASE_DEVELOPMENT_SERVER } from 'next/constants.js';
+
 /** @type {import('next').NextConfig} */
-const nextConfig = {
+const createNextConfig = (phase) => ({
+  distDir: phase === PHASE_DEVELOPMENT_SERVER ? '.next-dev' : '.next',
   reactStrictMode: true,
   poweredByHeader: false,
   images: {
@@ -23,6 +26,6 @@ const nextConfig = {
       }
     ],
   },
-};
+});
 
-export default nextConfig;
+export default createNextConfig;

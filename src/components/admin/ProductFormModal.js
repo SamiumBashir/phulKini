@@ -33,14 +33,20 @@ export default function ProductFormModal({ isOpen, onClose, productToEdit, onSav
 
   useEffect(() => {
     if (productToEdit) {
+      const normalizedImages = (
+        productToEdit.images || (productToEdit.image ? [productToEdit.image] : [])
+      )
+        .map((img) => (typeof img === 'string' ? img : img?.url))
+        .filter(Boolean);
+
       setFormData({
         name: productToEdit.name || '',
         englishName: productToEdit.englishName || '',
         category: productToEdit.category || 'bouquets',
         categoryName: productToEdit.categoryName || 'ফুলের তোড়া',
-        price: productToEdit.price || '',
-        originalPrice: productToEdit.originalPrice || '',
-        stock: productToEdit.stock !== undefined ? productToEdit.stock : 50,
+        price: productToEdit.price ?? '',
+        originalPrice: productToEdit.originalPrice ?? '',
+        stock: productToEdit.stock ?? 50,
         shortDescription: productToEdit.shortDescription || '',
         description: productToEdit.description || '',
         stemCount: productToEdit.stemCount || '১২টি তাজা ফুল ও ফিলার',
@@ -51,7 +57,7 @@ export default function ProductFormModal({ isOpen, onClose, productToEdit, onSav
         isBestseller: !!productToEdit.isBestseller,
         isNew: !!productToEdit.isNew,
         isAvailable: productToEdit.isAvailable !== false,
-        images: productToEdit.images || (productToEdit.image ? [productToEdit.image] : [])
+        images: normalizedImages
       });
     } else {
       setFormData({
@@ -79,6 +85,17 @@ export default function ProductFormModal({ isOpen, onClose, productToEdit, onSav
 
   if (!isOpen) return null;
 
+  const CATEGORY_NAMES = {
+    bouquets: 'ফুলের তোড়া',
+    roses: 'গোলাপ',
+    tulips: 'টিউলিপ',
+    lilies: 'লিলি',
+    sunflowers: 'সূর্যমুখী',
+    gifts: 'গিফট ও হ্যাম্পার',
+    custom: 'কাস্টম তোড়া',
+    premium: 'প্রিমিয়াম কালেকশন'
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
@@ -103,7 +120,7 @@ export default function ProductFormModal({ isOpen, onClose, productToEdit, onSav
         name: formData.name.trim(),
         englishName: formData.englishName.trim(),
         category: formData.category,
-        categoryName: formData.category === 'roses' ? 'গোলাপ' : formData.category === 'tulips' ? 'টিউলিপ' : formData.category === 'lilies' ? 'লিলি' : 'ফুলের তোড়া',
+        categoryName: CATEGORY_NAMES[formData.category] || 'ফুলের তোড়া',
         price: Number(formData.price),
         originalPrice: formData.originalPrice ? Number(formData.originalPrice) : null,
         stock: Number(formData.stock),
@@ -135,7 +152,7 @@ export default function ProductFormModal({ isOpen, onClose, productToEdit, onSav
 
       if (data.success) {
         addToast(
-          productToEdit ? 'পণ্য সফলভাবে আপডেট হয়েছে! 🌸' : 'নতুন ফুল শপে যুক্ত হয়েছে! 🌸',
+          productToEdit ? 'পণ্য সফলভাবে আপডেট হয়েছে' : 'নতুন ফুল শপে যুক্ত হয়েছে',
           'success'
         );
         if (onSaveSuccess) onSaveSuccess();
@@ -155,7 +172,7 @@ export default function ProductFormModal({ isOpen, onClose, productToEdit, onSav
       <div className="bg-white border border-[#E8DDD9] w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden my-8 animate-fade-in">
         
         {/* Header */}
-        <div className="bg-gradient-to-r from-primary to-[#420000] p-6 text-white flex items-center justify-between">
+        <div className="bg-primary p-6 text-white flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center">
               <Flower2 size={22} />

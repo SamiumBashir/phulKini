@@ -7,16 +7,17 @@ export const PATCH = withApiHandler(async (request, { params }, requestId) => {
   const session = await requireRole(request, ['SUPER_ADMIN', 'ADMIN', 'MANAGER']);
 
   const body = await request.json();
-  const { status, note } = body;
+  const { status, note, confirmItemsReturned } = body || {};
 
-  if (!status) {
+  if (!status || typeof status !== 'string') {
     return errorResponse('স্ট্যাটাস আবশ্যক', 400, requestId);
   }
 
   const updated = await updateOrderStatus({
     orderId: id,
     newStatus: status,
-    note,
+    note: typeof note === 'string' ? note : '',
+    confirmItemsReturned: confirmItemsReturned === true,
     actor: session,
     requestId
   });

@@ -1,4 +1,3 @@
-import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 import connectToDatabase from '../lib/db/mongodb.js';
 import User from '../models/User.js';
@@ -8,28 +7,66 @@ import Coupon from '../models/Coupon.js';
 import { PRODUCTS } from '../data/products.js';
 import { CATEGORIES } from '../data/categories.js';
 
+const FORBIDDEN_WEAK_PASSWORDS = new Set([
+  'admin123',
+  'password',
+  'password123',
+  '123456',
+  '12345678',
+  'phulkini123',
+  'PhulKini@Admin2026Secure!'
+]);
+
+export function validateAdminSeedConfig(envMap = process.env) {
+  const adminEmail = (envMap.INITIAL_ADMIN_EMAIL || '').trim().toLowerCase();
+  const adminPassword = envMap.INITIAL_ADMIN_PASSWORD || '';
+
+  if (!adminEmail || !/^\S+@\S+\.\S+$/.test(adminEmail)) {
+    throw new Error('[SEED ERROR] Valid INITIAL_ADMIN_EMAIL environment variable is required.');
+  }
+
+  if (
+    !adminPassword ||
+    adminPassword.length < 12 ||
+    FORBIDDEN_WEAK_PASSWORDS.has(adminPassword) ||
+    !/[A-Z]/.test(adminPassword) ||
+    !/[a-z]/.test(adminPassword) ||
+    !/[0-9]/.test(adminPassword)
+  ) {
+    throw new Error(
+      '[SEED ERROR] INITIAL_ADMIN_PASSWORD must be >= 12 characters with uppercase, lowercase, and numeric characters, and must not be a default/weak password.'
+    );
+  }
+
+  return {
+    email: adminEmail,
+    password: adminPassword,
+    name: (envMap.INITIAL_ADMIN_NAME || 'ফুল কিনি সুপার অ্যাডমিন').trim(),
+    phone: (envMap.INITIAL_ADMIN_PHONE || '').trim()
+  };
+}
+
 export async function seedDatabase() {
   console.log('🌱 Starting Phul Kini database seed...');
+  const adminConfig = validateAdminSeedConfig(process.env);
   await connectToDatabase();
 
-  // 1. Seed Super Admin
-  const adminEmail = (process.env.INITIAL_ADMIN_EMAIL || 'admin@phulkini.com').toLowerCase();
-  const adminPassword = process.env.INITIAL_ADMIN_PASSWORD || 'PhulKini@Admin2026Secure!';
-  const existingAdmin = await User.findOne({ email: adminEmail });
+  // 1. Seed Super Admin (no weak or hardcoded default passwords)
+  const existingAdmin = await User.findOne({ email: adminConfig.email });
 
   if (!existingAdmin) {
-    const passwordHash = await bcrypt.hash(adminPassword, 12);
+    const passwordHash = await bcrypt.hash(adminConfig.password, 12);
     await User.create({
-      name: process.env.INITIAL_ADMIN_NAME || 'ফুল কিনি সুপার অ্যাডমিন',
-      email: adminEmail,
+      name: adminConfig.name,
+      email: adminConfig.email,
       passwordHash,
       role: 'SUPER_ADMIN',
-      phone: process.env.INITIAL_ADMIN_PHONE || '01700000000',
+      phone: adminConfig.phone,
       isActive: true
     });
-    console.log(`✅ Super Admin created: ${adminEmail} (Role: SUPER_ADMIN)`);
+    console.log('✅ Super Admin created (Role: SUPER_ADMIN)');
   } else {
-    console.log(`ℹ️ Super Admin already exists: ${adminEmail}`);
+    console.log('ℹ️ Super Admin account already exists');
   }
 
   // 2. Seed Categories
@@ -55,7 +92,7 @@ export async function seedDatabase() {
       const images =
         p.images && p.images.length > 0
           ? p.images
-          : [p.image || 'https://images.unsplash.com/photo-1582794543139-8ac9cb0f7b11?q=80&w=1000&auto=format&fit=crop'];
+          : [p.image || '/images/products/midnight-romance.jpg'];
 
       return {
         name: p.name,
@@ -67,7 +104,7 @@ export async function seedDatabase() {
         originalPrice: p.originalPrice || null,
         compareAtPrice: p.originalPrice || null,
         discountPercent: p.discountPercent || 0,
-        images: images,
+        images,
         stock: 50,
         isAvailable: true,
         inStock: true,
@@ -138,7 +175,7 @@ if (process.argv[1] && process.argv[1].endsWith('seed.js')) {
   seedDatabase()
     .then(() => process.exit(0))
     .catch((err) => {
-      console.error('❌ Seed error:', err);
+      console.error('❌ Seed error:', err.message);
       process.exit(1);
     });
 }

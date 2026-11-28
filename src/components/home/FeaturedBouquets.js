@@ -19,11 +19,11 @@ export default function FeaturedBouquets() {
   return (
     <section className="py-12 sm:py-20 font-bengali">
       <div className="max-w-container mx-auto px-4 md:px-8">
-        
+
         {/* Section Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-12">
           <div>
-            <div className="flex items-center gap-1.5 text-xs text-primary font-semibold tracking-wider uppercase mb-1">
+            <div className="flex items-center gap-1.5 text-xs text-primary font-semibold mb-1">
               <Sparkles size={13} />
               <span>আমাদের সিগনেচার কালেকশন</span>
             </div>

@@ -8,17 +8,21 @@ const ProductContext = createContext();
 export function ProductProvider({ children }) {
   const [products, setProducts] = useState(DEFAULT_PRODUCTS);
   const [isLoading, setIsLoading] = useState(false);
+  const [fetchError, setFetchError] = useState(null);
 
   const fetchProducts = useCallback(async () => {
     try {
       setIsLoading(true);
+      setFetchError(null);
       const res = await fetch('/api/products?limit=100');
       const data = await res.json();
-      if (data.success && data.products && data.products.length > 0) {
+      if (res.ok && data.success && Array.isArray(data.products)) {
         setProducts(data.products);
+      } else {
+        setFetchError(data.message || 'পণ্য তালিকা লোড করা সম্ভব হয়নি');
       }
     } catch (e) {
-      console.warn('Using default product catalog:', e.message);
+      setFetchError('সার্ভার থেকে পণ্য তালিকা লোড করা যায়নি।');
     } finally {
       setIsLoading(false);
     }
@@ -29,10 +33,7 @@ export function ProductProvider({ children }) {
   }, [fetchProducts]);
 
   const getProductBySlug = (slug) => {
-    return (
-      products.find((p) => p.slug === slug || p.id === slug) ||
-      DEFAULT_PRODUCTS.find((p) => p.slug === slug || p.id === slug)
-    );
+    return products.find((p) => p.slug === slug || p.id === slug) || null;
   };
 
   const getProductsByCategory = (catSlug) => {
@@ -50,6 +51,7 @@ export function ProductProvider({ children }) {
         featuredProducts: featuredProducts.length > 0 ? featuredProducts : products.slice(0, 8),
         bestsellerProducts: bestsellerProducts.length > 0 ? bestsellerProducts : products.slice(0, 4),
         isLoading,
+        fetchError,
         getProductBySlug,
         getProductsByCategory,
         refreshProducts: fetchProducts

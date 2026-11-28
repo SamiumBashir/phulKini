@@ -22,32 +22,30 @@ export default function MobileBottomNav() {
   ];
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-40 bg-surface-white/95 backdrop-blur-md border-t border-border-muted px-2 py-1.5 md:hidden shadow-soft-lg font-bengali">
+    <div className="fixed bottom-0 left-0 right-0 z-40 bg-surface-white/95 backdrop-blur-md border-t border-border-muted px-2 py-1.5 lg:hidden shadow-soft-lg font-bengali">
       <div className="flex items-center justify-around">
         {items.map((item, idx) => {
           const Icon = item.icon;
-          const isActive = item.href ? pathname === item.href : false;
+          const isActive =
+            item.href === '/shop'
+              ? pathname.startsWith('/shop')
+              : item.href
+                ? pathname === item.href
+                : false;
 
           const content = (
             <div
-              className={`relative flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-all ${
-                item.highlight
-                  ? 'text-primary font-bold'
-                  : isActive
+              className={`relative flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-colors ${item.highlight
+                ? 'text-primary font-bold'
+                : isActive
                   ? 'text-primary font-semibold'
                   : 'text-main-muted hover:text-primary'
-              }`}
+                }`}
             >
               <div className="relative">
                 <Icon
                   size={20}
-                  className={`${
-                    item.highlight
-                      ? 'text-primary animate-pulse-subtle'
-                      : isActive
-                      ? 'text-primary'
-                      : ''
-                  }`}
+                  className={item.highlight || isActive ? 'text-primary' : ''}
                 />
                 {item.badge > 0 && (
                   <span className="absolute -top-1.5 -right-2.5 w-4 h-4 bg-primary text-white text-[10px] font-bold rounded-full flex items-center justify-center font-sans shadow-sm">
@@ -55,7 +53,7 @@ export default function MobileBottomNav() {
                   </span>
                 )}
               </div>
-              <span className="text-[11px] mt-0.5 tracking-tight">{item.label}</span>
+              <span className="text-[11px] mt-0.5">{item.label}</span>
             </div>
           );
 

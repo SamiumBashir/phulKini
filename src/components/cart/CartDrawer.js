@@ -74,7 +74,7 @@ export default function CartDrawer() {
 
       <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
         <div className="w-screen max-w-md bg-surface-white border-l border-border-muted shadow-soft-xl flex flex-col justify-between animate-slide-up">
-          
+
           {/* Drawer Header */}
           <div className="p-5 border-b border-border-subtle bg-surface-bg flex items-center justify-between">
             <div className="flex items-center gap-2.5">
@@ -108,7 +108,7 @@ export default function CartDrawer() {
               {remainingForFreeDelivery === 0 ? (
                 <div className="flex items-center gap-1.5 text-accent-green font-medium">
                   <Sparkles size={14} className="text-accent-green" />
-                  <span>অভিনন্দন! আপনি ফ্রি ডেলিভারি পাচ্ছেন 🎉</span>
+                  <span>অভিনন্দন! আপনি ফ্রি ডেলিভারি পাচ্ছেন</span>
                 </div>
               ) : (
                 <div>
@@ -120,7 +120,7 @@ export default function CartDrawer() {
                   </div>
                   <div className="w-full bg-[#E5D7D5] rounded-full h-1.5 overflow-hidden">
                     <div
-                      className="bg-primary h-full rounded-full transition-all duration-300"
+                      className="bg-primary h-full rounded-full transition-[width] duration-300"
                       style={{ width: `${progressPercent}%` }}
                     />
                   </div>
@@ -133,11 +133,11 @@ export default function CartDrawer() {
           <div className="flex-1 overflow-y-auto p-5 space-y-4">
             {items.length === 0 ? (
               <div className="text-center py-16 px-4">
-                <div className="w-20 h-20 mx-auto rounded-full bg-surface-soft border border-border-muted flex items-center justify-center text-3xl mb-4">
-                  🌸
+                <div className="w-20 h-20 mx-auto rounded-full bg-surface-soft border border-border-muted flex items-center justify-center text-primary mb-4">
+                  <ShoppingBag size={28} />
                 </div>
                 <h3 className="text-base font-bold text-main-text">
-                  আপনার কার্ট এখনো খালি 🌸
+                  আপনার কার্ট এখনো খালি
                 </h3>
                 <p className="text-xs text-main-muted mt-1.5 mb-6 max-w-xs mx-auto">
                   প্রিয়জনের জন্য পছন্দ করুন তাজা ফুল, নান্দনিক তোড়া কিংবা কাস্টমাইজড উপহার বক্স।
@@ -153,80 +153,87 @@ export default function CartDrawer() {
                 </button>
               </div>
             ) : (
-              items.map((item) => (
-                <div
-                  key={item.cartId}
-                  className="flex gap-3.5 p-3.5 rounded-2xl bg-surface-soft/60 border border-border-subtle hover:border-border-muted transition-colors relative"
-                >
-                  <img
-                    src={item.images ? item.images[0] : item.image}
-                    alt={item.name}
-                    className="w-20 h-20 rounded-xl object-cover border border-border-subtle shrink-0"
-                  />
+              items.map((item) => {
+                const rawImg = item.images?.[0] || item.image;
+                const imgSrc =
+                  typeof rawImg === 'string'
+                    ? rawImg
+                    : rawImg?.url || '/images/products/midnight-romance.jpg';
+                return (
+                  <div
+                    key={item.cartId}
+                    className="flex gap-3.5 p-3.5 rounded-2xl bg-surface-soft/60 border border-border-subtle hover:border-border-muted transition-colors relative"
+                  >
+                    <img
+                      src={imgSrc}
+                      alt={item.name}
+                      className="w-20 h-20 rounded-xl object-cover border border-border-subtle shrink-0"
+                    />
 
-                  <div className="flex-1 flex flex-col justify-between">
-                    <div>
-                      <div className="flex items-start justify-between gap-2">
-                        <h4 className="text-sm font-bold text-main-text line-clamp-1">
-                          {item.name}
-                        </h4>
-                        <button
-                          onClick={() => removeFromCart(item.cartId)}
-                          className="text-main-subtle hover:text-red-600 transition-colors p-0.5"
-                          title="মুছে ফেলুন"
-                        >
-                          <Trash2 size={14} />
-                        </button>
-                      </div>
-
-                      <p className="text-xs text-main-muted mt-0.5">
-                        {item.categoryName || item.customDetails?.label || 'ফ্লোরাল তোড়া'}
-                      </p>
-
-                      {item.customDetails && (
-                        <div className="mt-1 text-[11px] text-primary bg-primary-light/50 px-2 py-0.5 rounded inline-block font-medium">
-                          কাস্টম তোড়া: {item.customDetails.flowerCount || ''}
+                    <div className="flex-1 flex flex-col justify-between">
+                      <div>
+                        <div className="flex items-start justify-between gap-2">
+                          <h4 className="text-sm font-bold text-main-text line-clamp-1">
+                            {item.name}
+                          </h4>
+                          <button
+                            onClick={() => removeFromCart(item.cartId)}
+                            className="text-main-subtle hover:text-red-600 transition-colors p-0.5"
+                            title="মুছে ফেলুন"
+                          >
+                            <Trash2 size={14} />
+                          </button>
                         </div>
-                      )}
-                    </div>
 
-                    <div className="flex items-center justify-between mt-2 pt-1 border-t border-border-subtle/50">
-                      {/* Quantity Selector */}
-                      <div className="flex items-center border border-border-muted rounded-lg bg-surface-white">
-                        <button
-                          onClick={() => updateQuantity(item.cartId, item.quantity - 1)}
-                          className="p-1 text-main-muted hover:text-primary hover:bg-surface-soft rounded-l"
-                          aria-label="Decrease"
-                        >
-                          <Minus size={12} />
-                        </button>
-                        <span className="px-2.5 text-xs font-bold text-main-text font-sans">
-                          {toBengaliNumber(item.quantity)}
-                        </span>
-                        <button
-                          onClick={() => updateQuantity(item.cartId, item.quantity + 1)}
-                          className="p-1 text-main-muted hover:text-primary hover:bg-surface-soft rounded-r"
-                          aria-label="Increase"
-                        >
-                          <Plus size={12} />
-                        </button>
+                        <p className="text-xs text-main-muted mt-0.5">
+                          {item.categoryName || item.customDetails?.label || 'ফ্লোরাল তোড়া'}
+                        </p>
+
+                        {item.customDetails && (
+                          <div className="mt-1 text-[11px] text-primary bg-primary-light/50 px-2 py-0.5 rounded inline-block font-medium">
+                            কাস্টম তোড়া: {item.customDetails.flowerCount || ''}
+                          </div>
+                        )}
                       </div>
 
-                      {/* Price */}
-                      <span className="text-sm font-bold text-primary">
-                        {formatBengaliPrice(item.price * item.quantity)}
-                      </span>
+                      <div className="flex items-center justify-between mt-2 pt-1 border-t border-border-subtle/50">
+                        {/* Quantity Selector */}
+                        <div className="flex items-center border border-border-muted rounded-lg bg-surface-white">
+                          <button
+                            onClick={() => updateQuantity(item.cartId, item.quantity - 1)}
+                            className="p-1 text-main-muted hover:text-primary hover:bg-surface-soft rounded-l"
+                            aria-label="Decrease"
+                          >
+                            <Minus size={12} />
+                          </button>
+                          <span className="px-2.5 text-xs font-bold text-main-text font-sans">
+                            {toBengaliNumber(item.quantity)}
+                          </span>
+                          <button
+                            onClick={() => updateQuantity(item.cartId, item.quantity + 1)}
+                            className="p-1 text-main-muted hover:text-primary hover:bg-surface-soft rounded-r"
+                            aria-label="Increase"
+                          >
+                            <Plus size={12} />
+                          </button>
+                        </div>
+
+                        {/* Price */}
+                        <span className="text-sm font-bold text-primary">
+                          {formatBengaliPrice(item.price * item.quantity)}
+                        </span>
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))
+                );
+              })
             )}
           </div>
 
           {/* Drawer Footer & Order Summary */}
           {items.length > 0 && (
             <div className="p-5 border-t border-border-muted bg-surface-bg space-y-4">
-              
+
               {/* Coupon Form */}
               <div>
                 {appliedCoupon ? (
@@ -311,7 +318,7 @@ export default function CartDrawer() {
 
               <div className="flex items-center justify-center gap-1.5 text-[11px] text-main-muted opacity-80 pt-0.5">
                 <ShieldCheck size={14} className="text-accent-green" />
-                <span>🔒 নিরাপদ পেমেন্ট গ্যারান্টি • ১০০% সতেজ ফুল</span>
+                <span>নিরাপদ পেমেন্ট গ্যারান্টি • ১০০% সতেজ ফুল</span>
               </div>
             </div>
           )}

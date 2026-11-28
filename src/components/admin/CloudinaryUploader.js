@@ -1,8 +1,11 @@
 'use client';
 
-import React, { useState, useRef } from 'react';
-import { UploadCloud, X, CheckCircle, Image as ImageIcon, Loader2, Sparkles } from 'lucide-react';
+import React, { useState, useRef, useEffect } from 'react';
+import { UploadCloud, X, Loader2 } from 'lucide-react';
 import { useToast } from '@/context/ToastContext';
+
+const ALLOWED_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const MAX_UPLOAD_SIZE_BYTES = 5 * 1024 * 1024;
 
 export default function CloudinaryUploader({ onImagesUploaded, initialImages = [] }) {
   const [images, setImages] = useState(initialImages);
@@ -11,6 +14,10 @@ export default function CloudinaryUploader({ onImagesUploaded, initialImages = [
   const [dragActive, setDragActive] = useState(false);
   const fileInputRef = useRef(null);
   const { addToast } = useToast();
+
+  useEffect(() => {
+    setImages(initialImages);
+  }, [initialImages]);
 
   const handleFiles = async (files) => {
     if (!files || files.length === 0) return;
@@ -23,13 +30,12 @@ export default function CloudinaryUploader({ onImagesUploaded, initialImages = [
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
 
-      // 1. Client Type & Size validation
-      if (!['image/jpeg', 'image/png', 'image/webp', 'image/jpg'].includes(file.type)) {
+      if (!ALLOWED_MIME_TYPES.has(file.type)) {
         addToast('শুধুমাত্র JPG, PNG বা WebP ছবি গ্রহণযোগ্য', 'error');
         continue;
       }
 
-      if (file.size > 5 * 1024 * 1024) {
+      if (file.size <= 0 || file.size > MAX_UPLOAD_SIZE_BYTES) {
         addToast('ছবির সাইজ ৫ মেগাবাইটের কম হতে হবে', 'error');
         continue;
       }
@@ -37,39 +43,47 @@ export default function CloudinaryUploader({ onImagesUploaded, initialImages = [
       try {
         setUploadProgress(30 + Math.round((i / files.length) * 40));
 
-        // 2. Request signed upload signature from backend
-        const signRes = await fetch('/api/uploads/sign', { method: 'POST' });
+        // Request server-validated signed upload parameters with file metadata
+        const signRes = await fetch('/api/uploads/sign', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            fileName: file.name,
+            mimeType: file.type,
+            fileSize: file.size
+          })
+        });
         const signData = await signRes.json();
 
-        if (signData.success && signData.apiKey && signData.apiKey !== '123456789012345') {
-          // Real Cloudinary signed upload
-          const formData = new FormData();
-          formData.append('file', file);
-          formData.append('api_key', signData.apiKey);
-          formData.append('timestamp', signData.timestamp);
-          formData.append('signature', signData.signature);
-          formData.append('folder', signData.folder);
+        if (!signRes.ok || !signData.success) {
+          addToast(signData.message || 'ছবি আপলোডের অনুমতি পাওয়া যায়নি', 'error');
+          continue;
+        }
 
-          const cloudRes = await fetch(
-            `https://api.cloudinary.com/v1_1/${signData.cloudName}/image/upload`,
-            { method: 'POST', body: formData }
-          );
-          const cloudData = await cloudRes.json();
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('api_key', signData.apiKey);
+        formData.append('timestamp', String(signData.timestamp));
+        formData.append('signature', signData.signature);
+        formData.append('folder', signData.folder);
+        if (signData.allowedFormats) {
+          formData.append('allowed_formats', signData.allowedFormats);
+        }
 
-          if (cloudData.secure_url) {
-            uploadedUrls.push(cloudData.secure_url);
-          }
+        const cloudRes = await fetch(
+          `https://api.cloudinary.com/v1_1/${signData.cloudName}/image/upload`,
+          { method: 'POST', body: formData }
+        );
+        const cloudData = await cloudRes.json();
+
+        if (cloudRes.ok && cloudData.secure_url) {
+          uploadedUrls.push(cloudData.secure_url);
         } else {
-          // Dev local FileReader preview fallback
-          const localUrl = await new Promise((resolve) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(reader.result);
-            reader.readAsDataURL(file);
-          });
-          uploadedUrls.push(localUrl);
+          addToast(cloudData?.error?.message || 'Cloudinary-তে ছবি আপলোড ব্যর্থ হয়েছে', 'error');
         }
       } catch (err) {
         console.error('Upload error:', err);
+        addToast('ছবি আপলোডে সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।', 'error');
       }
     }
 
@@ -99,7 +113,7 @@ export default function CloudinaryUploader({ onImagesUploaded, initialImages = [
 
   return (
     <div className="space-y-4 font-bengali">
-      <label className="block text-xs font-bold text-main-text uppercase tracking-wider">
+      <label className="block text-xs font-bold text-main-text">
         পণ্যের ছবি আপলোড (Cloudinary Signed Media)
       </label>
 
