@@ -44,7 +44,7 @@ export const POST = withApiHandler(async (request, context, requestId) => {
 
   const response = successResponse({
     user: result.user,
-    message: 'লগইন সফল হয়েছে! 🌸'
+    message: 'লগইন সফল হয়েছে!'
   });
 
   // Set secure HttpOnly cookie

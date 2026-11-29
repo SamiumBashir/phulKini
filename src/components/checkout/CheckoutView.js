@@ -13,7 +13,10 @@ import {
   ChevronLeft,
   Lock,
   Loader2,
-  AlertCircle
+  AlertCircle,
+  Banknote,
+  Smartphone,
+  Zap
 } from 'lucide-react';
 
 const PAYMENT_ERROR_MESSAGES_BN = {
@@ -103,7 +106,7 @@ export default function CheckoutView() {
       subtitle: 'পণ্য হাতে পেয়ে টাকা দিন',
       badge: 'জনপ্রিয়',
       color: '#374639',
-      icon: '💵'
+      Icon: Banknote
     },
     {
       id: 'bkash',
@@ -111,7 +114,7 @@ export default function CheckoutView() {
       subtitle: 'মোবাইল ব্যাংকিং (অটোমেটেড গেটওয়ে)',
       badge: 'ইনস্ট্যান্ট',
       color: '#E2136E',
-      icon: '📱'
+      Icon: Smartphone
     },
     {
       id: 'nagad',
@@ -119,7 +122,7 @@ export default function CheckoutView() {
       subtitle: 'মোবাইল ব্যাংকিং',
       badge: 'সহজ',
       color: '#F7941D',
-      icon: '⚡'
+      Icon: Zap
     },
     {
       id: 'card',
@@ -127,7 +130,7 @@ export default function CheckoutView() {
       subtitle: 'ভিসা, মাস্টারকার্ড ও অন্যান্য',
       badge: 'নিরাপদ',
       color: '#1A1F71',
-      icon: '💳'
+      Icon: CreditCard
     }
   ];
 
@@ -241,7 +244,7 @@ export default function CheckoutView() {
       } catch (e) { }
 
       clearCart();
-      addToast('আপনার ক্যাশ অন ডেলিভারি অর্ডার সফলভাবে নিশ্চিত হয়েছে! 🌸', 'success');
+      addToast('আপনার ক্যাশ অন ডেলিভারি অর্ডার সফলভাবে নিশ্চিত হয়েছে!', 'success');
       router.push(`/order-confirmation?orderId=${encodeURIComponent(data.order.orderNumber)}`);
     } catch (err) {
       console.error('Order error:', err);
@@ -503,7 +506,7 @@ export default function CheckoutView() {
                     >
                       <div className="flex items-start justify-between">
                         <div className="flex items-center gap-2.5">
-                          <span className="text-2xl">{opt.icon}</span>
+                          <span className="w-7 h-7 flex items-center justify-center"><opt.Icon size={20} style={{ color: opt.color }} /></span>
                           <div>
                             <h3 className="font-bold text-sm text-main-text">{opt.name}</h3>
                             <p className="text-[11px] text-main-muted">{opt.subtitle}</p>

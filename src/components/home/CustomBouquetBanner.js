@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Sparkles, ArrowRight, Palette, Flower2, Gift, CheckCircle2 } from 'lucide-react';
+import {ArrowRight, Palette, Flower2, Gift, CheckCircle2, Wand2} from 'lucide-react';
 
 export default function CustomBouquetBanner() {
   return (
@@ -24,7 +24,7 @@ export default function CustomBouquetBanner() {
             {/* Left Copy (7 cols) */}
             <div className="lg:col-span-7 space-y-5">
               <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-primary text-primary-light text-xs font-semibold border border-primary-light/20">
-                <Sparkles size={14} className="text-amber-300" />
+                <Wand2 size={13} className="text-amber-300" />
                 এক্সক্লুসিভ ফিচার
               </span>
 

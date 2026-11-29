@@ -12,7 +12,7 @@ import {
   Clock,
   Printer,
   ShoppingBag,
-  Sparkles,
+  Star,
   Flower2,
   AlertCircle,
   XCircle,
@@ -213,7 +213,7 @@ export default function OrderConfirmationView() {
         iconBg: 'bg-amber-100 text-amber-700',
         Icon: Clock,
         badge: 'PAYMENT PENDING — পেমেন্ট অপেক্ষমাণ',
-        title: 'অর্ডার প্রস্তুত — অনলাইন পেমেন্ট অপেক্ষমাণ ⏳',
+        title: 'অর্ডার প্রস্তুত — অনলাইন পেমেন্ট অপেক্ষমাণ',
         description:
           'আপনার অর্ডারটি তৈরি হয়েছে, তবে সার্ভার-সাইড পেমেন্ট ভেরিফিকেশন এখনো সম্পন্ন হয়নি। পেমেন্ট নিশ্চিত না হওয়া পর্যন্ত অর্ডার কনফার্ম হবে না।'
       };
@@ -243,7 +243,7 @@ export default function OrderConfirmationView() {
         iconBg: 'bg-accent-green-light text-accent-green',
         Icon: CheckCircle2,
         badge: 'PAID & CONFIRMED — পেমেন্ট পরিশোধিত',
-        title: 'ধন্যবাদ! আপনার অর্ডার ও পেমেন্ট নিশ্চিত হয়েছে 🌸',
+        title: 'ধন্যবাদ! আপনার অর্ডার ও পেমেন্ট নিশ্চিত হয়েছে',
         description:
           'আমরা আপনার পেমেন্ট সফলভাবে যাচাই করেছি এবং অত্যন্ত যত্ন সহকারে তোড়াটি প্রস্তুত করছি।'
       };
@@ -252,7 +252,7 @@ export default function OrderConfirmationView() {
       iconBg: 'bg-accent-green-light text-accent-green',
       Icon: CheckCircle2,
       badge: paymentStatus === 'PAID' ? 'DELIVERED & PAID — সম্পন্ন' : 'CASH ON DELIVERY — কনফার্মড',
-      title: 'ধন্যবাদ! আপনার অর্ডার নিশ্চিত হয়েছে 🌸',
+      title: 'ধন্যবাদ! আপনার অর্ডার নিশ্চিত হয়েছে',
       description:
         'আপনার ক্যাশ অন ডেলিভারি অর্ডারটি নিশ্চিত হয়েছে। পণ্য হাতে পাওয়ার পর ডেলিভারি রাইডারের কাছে বিল পরিশোধ করবেন।'
     };
@@ -354,7 +354,7 @@ export default function OrderConfirmationView() {
           <div className="card-luxury p-6 sm:p-8 bg-surface-white space-y-6">
             <div className="flex items-center justify-between border-b border-border-subtle pb-4">
               <div className="flex items-center gap-2">
-                <Sparkles size={18} className="text-primary" />
+                <Star size={18} className="text-primary" />
                 <h2 className="text-lg font-bold text-main-text">লাইভ অর্ডার ট্র্যাকিং</h2>
               </div>
               <span className="text-xs text-accent-green font-semibold bg-accent-green-light px-2.5 py-1 rounded-full">

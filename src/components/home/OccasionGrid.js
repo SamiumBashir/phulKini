@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { OCCASIONS } from '@/data/occasions';
-import { Sparkles, ArrowRight } from 'lucide-react';
+import {ArrowRight, Flower2} from 'lucide-react';
 
 export default function OccasionGrid() {
   return (
@@ -13,7 +13,7 @@ export default function OccasionGrid() {
         {/* Section Header */}
         <div className="text-center max-w-xl mx-auto mb-10 sm:mb-14">
           <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary mb-1.5">
-            <Sparkles size={13} />
+            
             উপলক্ষভিত্তিক কিউরেশন
           </span>
           <h2 className="text-2xl sm:text-4xl font-bold text-main-text">
@@ -45,7 +45,7 @@ export default function OccasionGrid() {
 
                 {/* Floating Content over Image */}
                 <div className="absolute bottom-3 left-3 right-3 text-white">
-                  <span className="text-xl mb-1 block">{occasion.icon}</span>
+                  
                   <h3 className="font-bold text-sm sm:text-base leading-tight">
                     {occasion.title}
                   </h3>

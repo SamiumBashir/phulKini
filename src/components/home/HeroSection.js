@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowRight, Sparkles, Truck, ShieldCheck, Heart, Star, Flower2 } from 'lucide-react';
+import { ArrowRight, Wand2, Truck, ShieldCheck, Heart, Star, Flower2 } from 'lucide-react';
 import { toBengaliNumber } from '@/utils/bengaliUtils';
 
 export default function HeroSection() {
@@ -17,7 +17,7 @@ export default function HeroSection() {
 
             {/* Eyebrow Pill */}
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary-light/80 border border-primary-light text-primary text-xs sm:text-sm font-semibold shadow-soft-sm">
-              <Sparkles size={14} className="text-primary" />
+              <Flower2 size={14} className="text-primary" />
               <span>তাজা ফুল, সুন্দর অনুভূতি</span>
             </div>
 
@@ -61,7 +61,7 @@ export default function HeroSection() {
                 href="/custom-bouquet"
                 className="btn-secondary-outline text-sm sm:text-base py-3.5 px-7 hover:shadow-soft"
               >
-                <Sparkles size={16} className="text-primary" />
+                <Wand2 size={16} className="text-primary" />
                 <span>তোড়া কাস্টমাইজ করুন</span>
               </Link>
             </div>

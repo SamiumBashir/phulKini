@@ -10,7 +10,6 @@ import {
   Clock,
   ShieldCheck,
   Truck,
-  Sparkles,
   Heart
 } from 'lucide-react';
 
@@ -43,7 +42,7 @@ export default function Footer() {
 
           <div className="flex items-center gap-3.5 p-4 rounded-xl bg-[#261717]/60 border border-[#422C2C]">
             <span className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-light shrink-0">
-              <Sparkles size={20} />
+              <ShieldCheck size={20} />
             </span>
             <div>
               <h4 className="font-semibold text-white text-sm">আর্টিসান ফ্লোরাল ডিজাইন</h4>
@@ -168,7 +167,7 @@ export default function Footer() {
               </div>
               <div className="flex items-center gap-2.5">
                 <Mail size={16} className="text-primary-light shrink-0" />
-                <a href="mailto:hello@phulkini.com" className="hover:text-white transition-colors">
+                <a href="mailto:support@phulkini.com" className="hover:text-white transition-colors">
                   support@phulkini.com
                 </a>
               </div>

@@ -82,7 +82,7 @@ export function CartProvider({ children }) {
       }
     });
 
-    addToast(`“${product.name}” কার্টে যোগ করা হয়েছে! 🌸`, 'success');
+    addToast(`“${product.name}” কার্টে যোগ করা হয়েছে!`, 'success');
   };
 
   // Remove Item
@@ -133,7 +133,7 @@ export function CartProvider({ children }) {
           discount: data.discount,
           type: data.type
         });
-        addToast(data.message || 'কুপন সফলভাবে যুক্ত হয়েছে! 🌸', 'success');
+        addToast(data.message || 'কুপন সফলভাবে যুক্ত হয়েছে!', 'success');
         return { success: true, message: data.message };
       } else {
         addToast(data.message || 'অবৈধ কুপন কোড', 'error');

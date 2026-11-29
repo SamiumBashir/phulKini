@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
 import { toBengaliNumber } from '@/utils/bengaliUtils';
-import { Home, Grid, Heart, ShoppingBag, Sparkles } from 'lucide-react';
+import {Home, Grid, Heart, ShoppingBag, Scissors} from 'lucide-react';
 
 export default function MobileBottomNav() {
   const pathname = usePathname();
@@ -16,7 +16,7 @@ export default function MobileBottomNav() {
   const items = [
     { label: 'হোম', href: '/', icon: Home },
     { label: 'ক্যাটাগরি', href: '/shop', icon: Grid },
-    { label: 'তোড়া বানান', href: '/custom-bouquet', icon: Sparkles, highlight: true },
+    { label: 'তোড়া বানান', href: '/custom-bouquet', icon: Scissors, highlight: true },
     { label: 'উইশলিস্ট', href: '/wishlist', icon: Heart, badge: wishlistCount },
     { label: 'কার্ট', action: openCartDrawer, icon: ShoppingBag, badge: totalItemsCount }
   ];

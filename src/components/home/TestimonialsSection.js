@@ -3,7 +3,7 @@
 import React from 'react';
 import { TESTIMONIALS } from '@/data/testimonials';
 import RatingStars from '@/components/common/RatingStars';
-import { Quote, Sparkles, MapPin } from 'lucide-react';
+import { Quote, Star, MapPin } from 'lucide-react';
 
 export default function TestimonialsSection() {
   return (
@@ -13,7 +13,7 @@ export default function TestimonialsSection() {
         {/* Header */}
         <div className="text-center max-w-xl mx-auto mb-12">
           <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary mb-1">
-            <Sparkles size={13} />
+            <Star size={13} />
             গ্রাহকদের হৃদয়ছোঁয়া অভিজ্ঞতা
           </span>
           <h2 className="text-2xl sm:text-4xl font-bold text-main-text">
@@ -34,7 +34,7 @@ export default function TestimonialsSection() {
               <div>
                 <Quote size={28} className="text-primary-light mb-3" />
                 <RatingStars rating={review.rating} size={15} showText={false} />
-                <p className="text-xs sm:text-sm text-main-text italic mt-3 leading-relaxed">
+                <p className="text-xs sm:text-sm text-main-text mt-3 leading-relaxed">
                   “{review.comment}”
                 </p>
               </div>

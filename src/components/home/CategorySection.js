@@ -4,7 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { CATEGORIES } from '@/data/categories';
 import { toBengaliNumber } from '@/utils/bengaliUtils';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import {ArrowRight} from 'lucide-react';
 
 export default function CategorySection() {
   return (
@@ -15,7 +15,7 @@ export default function CategorySection() {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-10">
           <div>
             <div className="flex items-center gap-1.5 text-xs text-primary font-semibold mb-1">
-              <Sparkles size={13} />
+              
               <span>আমাদের এক্সক্লুসিভ ভ্যারাইটি</span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-bold text-main-text">
