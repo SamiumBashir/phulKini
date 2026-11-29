@@ -1,15 +1,28 @@
 import React from 'react';
 import ProductDetailPageView from '@/components/shop/ProductDetailPageView';
 import { getProductBySlug } from '@/server/products/getProductBySlug';
-import { PRODUCTS } from '@/data/products';
 import { SITE_CONFIG } from '@/lib/config/siteConfig';
 import { getProductAvailability } from '@/utils/productUtils';
 
 export async function generateMetadata({ params }) {
   const resolvedParams = await params;
-  const product = (await getProductBySlug(resolvedParams.id)) ||
-    PRODUCTS.find((p) => p.slug === resolvedParams.id || p.id === resolvedParams.id) ||
-    PRODUCTS[0];
+  let product = null;
+  try {
+    product = await getProductBySlug(resolvedParams.id);
+  } catch {
+    product = null;
+  }
+
+  if (!product) {
+    return {
+      title: `পণ্যটি খুঁজে পাওয়া যায়নি | ${SITE_CONFIG.name}`,
+      description: SITE_CONFIG.description
+    };
+  }
+
+  const imageUrl = product.images && product.images[0]
+    ? (typeof product.images[0] === 'string' ? product.images[0] : product.images[0]?.url)
+    : '/og-image.jpg';
 
   return {
     title: `${product.name} | ${SITE_CONFIG.name}`,
@@ -19,7 +32,7 @@ export async function generateMetadata({ params }) {
       description: product.shortDescription || product.description,
       images: [
         {
-          url: product.images && product.images[0] ? (typeof product.images[0] === 'string' ? product.images[0] : product.images[0]?.url) : '/og-image.jpg',
+          url: imageUrl,
           width: 800,
           height: 800,
           alt: product.name
@@ -31,15 +44,18 @@ export async function generateMetadata({ params }) {
 
 export default async function ProductPage({ params }) {
   const resolvedParams = await params;
-  const product = (await getProductBySlug(resolvedParams.id)) ||
-    PRODUCTS.find((p) => p.slug === resolvedParams.id || p.id === resolvedParams.id);
+  let product = null;
+  try {
+    product = await getProductBySlug(resolvedParams.id);
+  } catch {
+    product = null;
+  }
 
   const productUrl = `${SITE_CONFIG.url}/product/${product?.slug || resolvedParams.id}`;
-  const imageUrl = product?.images && product.images[0] 
-    ? (typeof product.images[0] === 'string' ? product.images[0] : product.images[0]?.url) 
+  const imageUrl = product?.images && product.images[0]
+    ? (typeof product.images[0] === 'string' ? product.images[0] : product.images[0]?.url)
     : '';
 
-  // JSON-LD structured data for search engine rich results
   const structuredData = product ? {
     '@context': 'https://schema.org',
     '@type': 'Product',

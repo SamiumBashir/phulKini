@@ -27,7 +27,7 @@ export default function WishlistView() {
             <Heart size={36} />
           </div>
           <h2 className="text-2xl font-bold text-main-text">
-            আপনার উইশলিস্ট খালি ❤️
+            আপনার উইশলিস্ট খালি
           </h2>
           <p className="text-xs sm:text-sm text-main-muted">
             পছন্দের ফুল ও তোড়াগুলো সংরক্ষণ করে রাখতে হার্ট আইকনে ক্লিক করুন।

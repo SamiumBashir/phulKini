@@ -40,13 +40,14 @@ export default function ProductCard({ product, onQuickView }) {
         onMouseLeave={() => setImgHover(false)}
       >
         <img
-          src={
-            imgHover && product.images && product.images.length > 1
+          src={(() => {
+            const target = imgHover && product.images && product.images.length > 1
               ? product.images[1]
-              : product.images[0]
-          }
+              : product.images?.[0];
+            return typeof target === 'string' ? target : target?.url || product.image || '/images/products/midnight-romance.jpg';
+          })()}
           alt={product.name}
-          className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+          className="w-full h-full object-cover transition-opacity duration-200"
           loading="lazy"
         />
 
@@ -59,7 +60,7 @@ export default function ProductCard({ product, onQuickView }) {
           )}
           {product.isBestseller && (
             <span className="bg-amber-100/95 text-amber-900 border border-amber-300 text-[9px] sm:text-[10px] font-bold px-2 py-0.5 rounded-full shadow-soft-sm whitespace-nowrap">
-              বেস্টসেলার ✨
+              বেস্টসেলার
             </span>
           )}
           {product.isNew && (
@@ -72,11 +73,10 @@ export default function ProductCard({ product, onQuickView }) {
         {/* Wishlist Heart Button */}
         <button
           onClick={handleWishlist}
-          className={`absolute top-2.5 right-2.5 sm:top-3 sm:right-3 w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition-all duration-200 z-10 ${
-            isFavorite
-              ? 'bg-primary text-white shadow-soft'
-              : 'bg-white/90 text-main-muted hover:text-primary hover:bg-white shadow-sm'
-          }`}
+          className={`absolute top-2.5 right-2.5 sm:top-3 sm:right-3 w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition-colors duration-200 z-10 ${isFavorite
+            ? 'bg-primary text-white shadow-soft'
+            : 'bg-white/90 text-main-muted hover:text-primary hover:bg-white shadow-sm'
+            }`}
           aria-label="Add to wishlist"
         >
           <Heart size={15} className={isFavorite ? 'fill-white' : ''} />
@@ -89,7 +89,7 @@ export default function ProductCard({ product, onQuickView }) {
               e.stopPropagation();
               onQuickView && onQuickView(product);
             }}
-            className="w-full bg-surface-white/95 hover:bg-surface-white text-main-text text-xs font-semibold py-2 rounded-xl shadow-soft flex items-center justify-center gap-1.5 transition-all border border-border-muted"
+            className="w-full bg-surface-white/95 hover:bg-surface-white text-main-text text-xs font-semibold py-2 rounded-xl shadow-soft flex items-center justify-center gap-1.5 transition-colors border border-border-muted"
           >
             <Eye size={14} className="text-primary" />
             <span>বিস্তারিত দেখুন</span>
@@ -151,11 +151,10 @@ export default function ProductCard({ product, onQuickView }) {
 
           <button
             onClick={handleAddToCart}
-            className={`shrink-0 rounded-full font-semibold flex items-center justify-center transition-all duration-200 shadow-soft-sm ${
-              isAdded
-                ? 'bg-accent-green text-white p-2 sm:px-3 sm:py-1.5 text-xs'
-                : 'bg-primary-light hover:bg-primary text-primary hover:text-white p-2 sm:px-3 sm:py-1.5 text-xs'
-            }`}
+            className={`shrink-0 rounded-full font-semibold flex items-center justify-center transition-all duration-200 shadow-soft-sm ${isAdded
+              ? 'bg-accent-green text-white p-2 sm:px-3 sm:py-1.5 text-xs'
+              : 'bg-primary-light hover:bg-primary text-primary hover:text-white p-2 sm:px-3 sm:py-1.5 text-xs'
+              }`}
             aria-label={isAdded ? 'কার্টে যুক্ত হয়েছে' : 'কার্টে নিন'}
             title={isAdded ? 'কার্টে যুক্ত হয়েছে' : 'কার্টে যোগ করুন'}
           >

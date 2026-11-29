@@ -5,7 +5,7 @@ import { Lock, ShieldCheck, Flower2, ArrowRight, AlertCircle, Mail, Key } from '
 import { useToast } from '@/context/ToastContext';
 
 export default function AdminLogin({ onLoginSuccess }) {
-  const [email, setEmail] = useState('admin@phulkini.com');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
@@ -50,13 +50,8 @@ export default function AdminLogin({ onLoginSuccess }) {
   return (
     <div className="min-h-[80vh] flex items-center justify-center p-4 font-bengali">
       <div className="w-full max-w-md bg-white border border-[#E8DDD9] rounded-3xl shadow-luxury p-8 sm:p-10 relative overflow-hidden">
-        
-        {/* Decorative background glow */}
-        <div className="absolute -top-20 -right-20 w-40 h-40 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-20 -left-20 w-40 h-40 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
-
         <div className="text-center space-y-3 mb-8">
-          <div className="w-16 h-16 rounded-2xl bg-primary flex items-center justify-center text-white mx-auto shadow-md transform -rotate-3">
+          <div className="w-16 h-16 rounded-2xl bg-primary flex items-center justify-center text-white mx-auto shadow-soft">
             <Flower2 size={32} />
           </div>
           <div>

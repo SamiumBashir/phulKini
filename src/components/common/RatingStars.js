@@ -28,9 +28,8 @@ export default function RatingStars({ rating = 5.0, count, size = 14, showText =
           <Star
             key={star}
             size={size}
-            className={`${
-              star <= rounded ? 'fill-amber-400 text-amber-400' : 'fill-stone-200 text-stone-200'
-            }`}
+            className={`${star <= rounded ? 'fill-amber-400 text-amber-400' : 'fill-stone-200 text-stone-200'
+              }`}
           />
         ))}
       </div>

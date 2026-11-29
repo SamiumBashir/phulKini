@@ -69,7 +69,7 @@ body {
   border: 1px solid #E3BEB8;
   border-radius: 16px;
   box-shadow: 0 4px 20px -2px rgba(97, 0, 0, 0.05);
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .card-luxury:hover {
@@ -87,15 +87,14 @@ body {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  transition: all 0.2s ease-in-out;
+  transition: background-color 0.2s ease-in-out, border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
   border: 1px solid #610000;
 }
 
 .btn-primary-burgundy:hover {
   background-color: #4A0000;
   border-color: #4A0000;
-  box-shadow: 0 6px 18px rgba(97, 0, 0, 0.25);
-  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(97, 0, 0, 0.22);
 }
 
 .btn-secondary-outline {
@@ -108,13 +107,12 @@ body {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  transition: all 0.2s ease-in-out;
+  transition: background-color 0.2s ease-in-out, border-color 0.2s ease-in-out, color 0.2s ease-in-out;
   border: 1.5px solid #610000;
 }
 
 .btn-secondary-outline:hover {
   background-color: #FFDAD4;
-  transform: translateY(-1px);
 }
 
 /* Glass & Soft effects */
@@ -122,14 +120,4 @@ body {
   background-color: rgba(252, 249, 248, 0.94);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-}
-
-/* Animations */
-@keyframes pulseSubtle {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.85; transform: scale(1.02); }
-}
-
-.animate-pulse-subtle {
-  animation: pulseSubtle 3s infinite ease-in-out;
 }

@@ -30,10 +30,10 @@ export default function ExperienceSection() {
   return (
     <section className="py-12 sm:py-20 bg-surface-soft/40 border-y border-border-subtle font-bengali">
       <div className="max-w-container mx-auto px-4 md:px-8">
-        
+
         {/* Header */}
         <div className="text-center max-w-xl mx-auto mb-12">
-          <span className="text-xs font-semibold text-primary uppercase tracking-wider">
+          <span className="text-xs font-semibold text-primary">
             কেন ফুল কিনি সেরা?
           </span>
           <h2 className="text-2xl sm:text-4xl font-bold text-main-text mt-1">
@@ -51,7 +51,7 @@ export default function ExperienceSection() {
             return (
               <div
                 key={idx}
-                className="p-6 rounded-3xl bg-surface-white border border-border-muted shadow-soft-sm hover:shadow-soft transition-all duration-300 flex flex-col justify-between"
+                className="p-6 rounded-3xl bg-surface-white border border-border-muted shadow-soft-sm hover:shadow-soft transition-shadow duration-200 flex flex-col justify-between"
               >
                 <div>
                   <div className="w-12 h-12 rounded-2xl bg-primary-light flex items-center justify-center text-primary mb-4 shadow-sm">

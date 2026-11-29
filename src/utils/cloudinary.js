@@ -1,51 +1,60 @@
 /**
  * Cloudinary Upload Utility for Phul Kini Boutique
- * Supports direct unsigned upload to Cloudinary or instant client-side base64 fallback.
+ * Uses server-signed upload parameters only (no unsigned preset or secret exposure).
  */
 
-export const CLOUDINARY_CONFIG = {
-  cloudName: process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || 'phulkini',
-  uploadPreset: process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || 'phulkini_unsigned'
-};
+const ALLOWED_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 
 /**
- * Upload a file to Cloudinary
- * @param {File} file 
- * @param {Function} onProgress 
+ * Upload an image file to Cloudinary using a server-issued signature.
+ * @param {File} file
  * @returns {Promise<string>} Uploaded Image Secure URL
  */
-export async function uploadToCloudinary(file, onProgress) {
-  if (!file) throw new Error('No file provided for upload');
+export async function uploadToCloudinary(file) {
+  if (!file) throw new Error('আপলোডের জন্য কোনো ফাইল পাওয়া যায়নি');
 
-  // Try real Cloudinary direct upload endpoint
-  try {
-    const formData = new FormData();
-    formData.append('file', file);
-    formData.append('upload_preset', CLOUDINARY_CONFIG.uploadPreset);
-    formData.append('folder', 'phul_kini_products');
-
-    const url = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CONFIG.cloudName}/image/upload`;
-
-    const response = await fetch(url, {
-      method: 'POST',
-      body: formData
-    });
-
-    if (response.ok) {
-      const data = await response.json();
-      if (data.secure_url) {
-        return data.secure_url;
-      }
-    }
-  } catch (error) {
-    console.warn('Direct Cloudinary endpoint unavailable, converting to local preview URL:', error);
+  if (!ALLOWED_MIME_TYPES.has(file.type)) {
+    throw new Error('শুধুমাত্র JPG, PNG বা WebP ছবি আপলোড করা যাবে');
   }
 
-  // Fallback: Convert to high quality data URL so user can still preview & upload without API keys configured
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result);
-    reader.onerror = (err) => reject(err);
-    reader.readAsDataURL(file);
+  if (file.size > MAX_UPLOAD_BYTES) {
+    throw new Error('ছবির সাইজ ৫ মেগাবাইটের কম হতে হবে');
+  }
+
+  const signRes = await fetch('/api/uploads/sign', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      fileName: file.name,
+      mimeType: file.type,
+      fileSize: file.size
+    })
   });
+
+  const signData = await signRes.json();
+  if (!signRes.ok || !signData.success) {
+    throw new Error(signData.message || 'আপলোড অনুমতি যাচাই করা যায়নি');
+  }
+
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('api_key', signData.apiKey);
+  formData.append('timestamp', String(signData.timestamp));
+  formData.append('signature', signData.signature);
+  formData.append('folder', signData.folder);
+  formData.append('allowed_formats', signData.allowedFormats);
+
+  const url = `https://api.cloudinary.com/v1_1/${signData.cloudName}/image/upload`;
+  const response = await fetch(url, {
+    method: 'POST',
+    body: formData
+  });
+
+  const data = await response.json();
+  if (!response.ok || !data.secure_url) {
+    throw new Error(data?.error?.message || 'Cloudinary আপলোড ব্যর্থ হয়েছে');
+  }
+
+  return data.secure_url;
 }

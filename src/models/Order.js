@@ -128,10 +128,23 @@ const OrderSchema = new mongoose.Schema(
       type: Boolean,
       default: false
     },
-    idempotencyKey: {
-      type: String,
+    couponReleased: {
+      type: Boolean,
+      default: false
+    },
+    expiresAt: {
+      type: Date,
       default: null,
       index: true
+    },
+    accessTokenHash: {
+      type: String,
+      default: null,
+      select: false
+    },
+    idempotencyKey: {
+      type: String,
+      default: null
     },
     statusHistory: [
       {
@@ -149,5 +162,13 @@ const OrderSchema = new mongoose.Schema(
 
 OrderSchema.index({ status: 1, createdAt: -1 });
 OrderSchema.index({ 'customer.phone': 1, orderNumber: 1 });
+OrderSchema.index(
+  { idempotencyKey: 1 },
+  { unique: true, partialFilterExpression: { idempotencyKey: { $type: 'string' } } }
+);
+OrderSchema.index(
+  { 'payment.valId': 1 },
+  { unique: true, partialFilterExpression: { 'payment.valId': { $type: 'string' } } }
+);
 
 export default mongoose.models.Order || mongoose.model('Order', OrderSchema);

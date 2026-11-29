@@ -1,26 +1,32 @@
 import connectToDatabase from '../../lib/db/mongodb.js';
 import Product from '../../models/Product.js';
-import { PRODUCTS as FALLBACK_PRODUCTS } from '../../data/products.js';
+import { OperationalError } from '../../lib/errors/apiHandler.js';
 import mongoose from 'mongoose';
 
 export async function getProductBySlug(slugOrId) {
+  if (!slugOrId || typeof slugOrId !== 'string' || slugOrId.trim().length > 150) {
+    return null;
+  }
+
   try {
     await connectToDatabase();
+  } catch {
+    throw new OperationalError('পণ্যের তথ্য লোড করতে ডাটাবেজ সংযোগে সমস্যা হয়েছে।', 503);
+  }
 
-    const isObjectId = mongoose.Types.ObjectId.isValid(slugOrId);
-    const query = isObjectId
-      ? { $or: [{ _id: slugOrId }, { slug: slugOrId }] }
-      : { slug: slugOrId };
+  const clean = slugOrId.trim();
+  const isObjectId = mongoose.Types.ObjectId.isValid(clean);
+  const query = isObjectId
+    ? { $or: [{ _id: clean }, { slug: clean.toLowerCase() }] }
+    : { slug: clean.toLowerCase() };
 
-    const product = await Product.findOne(query).lean();
-    if (product) {
-      return {
-        ...product,
-        id: product._id.toString()
-      };
-    }
-  } catch (e) {}
+  const product = await Product.findOne(query).lean();
+  if (!product) {
+    return null;
+  }
 
-  // Fallback lookup
-  return FALLBACK_PRODUCTS.find((p) => p.slug === slugOrId || p.id === slugOrId) || null;
+  return {
+    ...product,
+    id: product._id.toString()
+  };
 }

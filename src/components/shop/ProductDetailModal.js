@@ -115,17 +115,20 @@ export default function ProductDetailModal({ product, onClose }) {
         </button>
 
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 p-6 sm:p-8">
-          
+
           {/* Left Column: Image Gallery (5 cols) */}
           <div className="md:col-span-5 flex flex-col gap-3">
             {/* Main Active Image */}
             <div className="relative aspect-square rounded-2xl overflow-hidden bg-surface-soft border border-border-muted">
               <img
-                src={product.images ? product.images[activeImageIndex] : product.images[0]}
+                src={(() => {
+                  const target = product.images?.[activeImageIndex] || product.images?.[0];
+                  return typeof target === 'string' ? target : target?.url || product.image || '/images/products/midnight-romance.jpg';
+                })()}
                 alt={product.name}
-                className="w-full h-full object-cover transition-all duration-300"
+                className="w-full h-full object-cover transition-opacity duration-300"
               />
-              
+
               {/* Badges */}
               <div className="absolute top-3 left-3 flex flex-col gap-1.5">
                 {product.discountPercent > 0 && (
@@ -135,7 +138,7 @@ export default function ProductDetailModal({ product, onClose }) {
                 )}
                 {product.isBestseller && (
                   <span className="bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-bold px-2 py-0.5 rounded-full shadow-soft-sm">
-                    বেস্টসেলার ✨
+                    বেস্টসেলার
                   </span>
                 )}
               </div>
@@ -143,11 +146,10 @@ export default function ProductDetailModal({ product, onClose }) {
               {/* Wishlist button */}
               <button
                 onClick={() => toggleWishlist(product)}
-                className={`absolute top-3 right-3 w-9 h-9 rounded-full flex items-center justify-center shadow-soft transition-colors ${
-                  isFavorite
-                    ? 'bg-primary text-white'
-                    : 'bg-white/90 text-main-muted hover:text-primary'
-                }`}
+                className={`absolute top-3 right-3 w-9 h-9 rounded-full flex items-center justify-center shadow-soft transition-colors ${isFavorite
+                  ? 'bg-primary text-white'
+                  : 'bg-white/90 text-main-muted hover:text-primary'
+                  }`}
                 aria-label="Wishlist"
               >
                 <Heart size={18} className={isFavorite ? 'fill-white' : ''} />
@@ -157,23 +159,25 @@ export default function ProductDetailModal({ product, onClose }) {
             {/* Thumbnails */}
             {product.images && product.images.length > 1 && (
               <div className="grid grid-cols-3 gap-2.5">
-                {product.images.map((img, idx) => (
-                  <button
-                    key={idx}
-                    onClick={() => setActiveImageIndex(idx)}
-                    className={`aspect-square rounded-xl overflow-hidden border-2 transition-all ${
-                      activeImageIndex === idx
-                        ? 'border-primary shadow-soft-sm scale-95'
+                {product.images.map((img, idx) => {
+                  const thumbSrc = typeof img === 'string' ? img : img?.url || product.image || '/images/products/midnight-romance.jpg';
+                  return (
+                    <button
+                      key={idx}
+                      onClick={() => setActiveImageIndex(idx)}
+                      className={`aspect-square rounded-xl overflow-hidden border-2 transition-[border-color,opacity,box-shadow] ${activeImageIndex === idx
+                        ? 'border-primary shadow-soft-sm'
                         : 'border-border-subtle opacity-70 hover:opacity-100'
-                    }`}
-                  >
-                    <img
-                      src={img}
-                      alt={`${product.name} থাম্বনেইল ${toBengaliNumber(idx + 1)}`}
-                      className="w-full h-full object-cover"
-                    />
-                  </button>
-                ))}
+                        }`}
+                    >
+                      <img
+                        src={thumbSrc}
+                        alt={`${product.name} থাম্বনেইল ${toBengaliNumber(idx + 1)}`}
+                        className="w-full h-full object-cover"
+                      />
+                    </button>
+                  );
+                })}
               </div>
             )}
 
@@ -258,7 +262,7 @@ export default function ProductDetailModal({ product, onClose }) {
 
             {/* Order Options */}
             <div className="space-y-4 pt-4 border-t border-border-subtle">
-              
+
               {/* Quantity and Delivery Date Selector */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {/* Quantity */}
@@ -315,11 +319,10 @@ export default function ProductDetailModal({ product, onClose }) {
                       key={slot.id}
                       type="button"
                       onClick={() => setDeliverySlot(slot.id)}
-                      className={`p-2 rounded-xl text-left border text-xs transition-all ${
-                        deliverySlot === slot.id
-                          ? 'border-primary bg-primary-light/40 text-primary font-semibold'
-                          : 'border-border-subtle hover:border-border-muted text-main-muted bg-surface-white'
-                      }`}
+                      className={`p-2 rounded-xl text-left border text-xs transition-all ${deliverySlot === slot.id
+                        ? 'border-primary bg-primary-light/40 text-primary font-semibold'
+                        : 'border-border-subtle hover:border-border-muted text-main-muted bg-surface-white'
+                        }`}
                     >
                       <span className="block font-medium text-[11px]">{slot.tag}</span>
                       <span className="block text-[10px] text-main-subtle mt-0.5">{slot.label}</span>

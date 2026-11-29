@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
 import { AUTH_COOKIE_NAME, getServerSession } from '@/lib/security/auth';
 import { logAudit } from '@/server/audit/logAudit';

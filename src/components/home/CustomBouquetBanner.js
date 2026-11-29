@@ -2,14 +2,14 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Sparkles, ArrowRight, Palette, Flower2, Gift, CheckCircle2 } from 'lucide-react';
+import {ArrowRight, Palette, Flower2, Gift, CheckCircle2, Wand2} from 'lucide-react';
 
 export default function CustomBouquetBanner() {
   return (
     <section className="py-12 sm:py-20 font-bengali">
       <div className="max-w-container mx-auto px-4 md:px-8">
         <div className="relative rounded-[32px] overflow-hidden bg-[#2D0B0B] text-white p-8 sm:p-14 border border-primary-container shadow-soft-xl">
-          
+
           {/* Subtle Ambient Floral Background Overlay */}
           <div
             className="absolute inset-0 opacity-15 bg-cover bg-center mix-blend-overlay"
@@ -20,11 +20,11 @@ export default function CustomBouquetBanner() {
           />
 
           <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            
+
             {/* Left Copy (7 cols) */}
             <div className="lg:col-span-7 space-y-5">
-              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-primary text-primary-light text-xs font-semibold uppercase tracking-wider border border-primary-light/20">
-                <Sparkles size={14} className="text-amber-300" />
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-primary text-primary-light text-xs font-semibold border border-primary-light/20">
+                <Wand2 size={13} className="text-amber-300" />
                 এক্সক্লুসিভ ফিচার
               </span>
 
@@ -61,7 +61,7 @@ export default function CustomBouquetBanner() {
               <div className="pt-4">
                 <Link
                   href="/custom-bouquet"
-                  className="inline-flex items-center gap-2 bg-white hover:bg-pink-50 text-primary font-bold text-sm sm:text-base px-8 py-3.5 rounded-full shadow-soft-lg transition-transform hover:scale-105"
+                  className="inline-flex items-center gap-2 bg-white hover:bg-pink-50 text-primary font-bold text-sm sm:text-base px-8 py-3.5 rounded-full shadow-soft-lg transition-colors"
                 >
                   <span>তোড়া কাস্টমাইজ করুন</span>
                   <ArrowRight size={18} />
@@ -105,7 +105,7 @@ export default function CustomBouquetBanner() {
 
                 <div className="pt-2 text-center">
                   <span className="text-[11px] text-pink-200/80">
-                    ✨ প্রতি অর্ডারে ফ্রি প্রিমিয়াম হ্যান্ডরিটেন গ্রিটিং কার্ড
+                    প্রতি অর্ডারে ফ্রি প্রিমিয়াম হ্যান্ডরিটেন গ্রিটিং কার্ড
                   </span>
                 </div>
               </div>

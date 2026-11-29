@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic';
 import { getProductBySlug } from '@/server/products/getProductBySlug';
 import { updateProduct } from '@/server/products/updateProduct';
 import { deleteProduct } from '@/server/products/deleteProduct';

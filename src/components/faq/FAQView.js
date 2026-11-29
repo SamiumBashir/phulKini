@@ -37,7 +37,7 @@ export default function FAQView() {
   return (
     <div className="py-8 sm:py-16 font-bengali">
       <div className="max-w-3xl mx-auto px-4 md:px-8 space-y-10">
-        
+
         {/* Header */}
         <div className="text-center space-y-3">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-light text-primary text-xs font-semibold">
@@ -71,9 +71,8 @@ export default function FAQView() {
                   </span>
                   <ChevronDown
                     size={18}
-                    className={`text-main-muted shrink-0 transition-transform duration-200 ${
-                      isOpen ? 'rotate-180 text-primary' : ''
-                    }`}
+                    className={`text-main-muted shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180 text-primary' : ''
+                      }`}
                   />
                 </button>
 

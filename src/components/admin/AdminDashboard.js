@@ -151,8 +151,12 @@ export default function AdminDashboard({ user, onLogout }) {
           'info'
         );
         fetchDashboardData();
+      } else {
+        addToast(data.message || 'স্ট্যাটাস পরিবর্তন করা যায়নি', 'error');
       }
-    } catch (e) {}
+    } catch (e) {
+      addToast('পণ্য আপডেট করতে সমস্যা হয়েছে', 'error');
+    }
   };
 
   // Delete Product
@@ -165,8 +169,12 @@ export default function AdminDashboard({ user, onLogout }) {
       if (data.success) {
         addToast('পণ্যটি সফলভাবে মুছে ফেলা হয়েছে', 'success');
         fetchDashboardData();
+      } else {
+        addToast(data.message || 'পণ্য মুছে ফেলা যায়নি', 'error');
       }
-    } catch (e) {}
+    } catch (e) {
+      addToast('পণ্য মুছতে সমস্যা হয়েছে', 'error');
+    }
   };
 
   // Update Order Status
@@ -181,8 +189,12 @@ export default function AdminDashboard({ user, onLogout }) {
       if (data.success) {
         addToast(`অর্ডার স্ট্যাটাস আপডেট: ${newStatus}`, 'success');
         fetchDashboardData();
+      } else {
+        addToast(data.message || 'স্ট্যাটাস আপডেট করা যায়নি', 'error');
       }
-    } catch (e) {}
+    } catch (e) {
+      addToast('অর্ডার স্ট্যাটাস আপডেট করতে সমস্যা হয়েছে', 'error');
+    }
   };
 
   const filteredProducts = products.filter(
@@ -251,10 +263,15 @@ export default function AdminDashboard({ user, onLogout }) {
               <TrendingUp size={24} />
             </div>
             <div>
-              <p className="text-xs text-main-muted font-medium">মোট বিক্রয় রেভিনিউ</p>
+              <p className="text-xs text-main-muted font-medium">পরিশোধিত বিক্রয় রেভিনিউ</p>
               <h3 className="text-xl font-bold text-main-text mt-0.5">
                 {formatBengaliPrice(stats.totalRevenue)}
               </h3>
+              {stats.pendingCodRevenue > 0 && (
+                <p className="text-[10px] text-main-muted mt-0.5">
+                  বকেয়া COD: {formatBengaliPrice(stats.pendingCodRevenue)}
+                </p>
+              )}
             </div>
           </div>
 
@@ -289,7 +306,7 @@ export default function AdminDashboard({ user, onLogout }) {
             <div>
               <p className="text-xs text-main-muted font-medium">লাইভ ফুল ক্যাটালগ</p>
               <h3 className="text-xl font-bold text-main-text mt-0.5">
-                {toBengaliNumber(stats.totalProducts || products.length)}টি
+                {toBengaliNumber(stats.totalProducts ?? products.length)}টি
               </h3>
             </div>
           </div>
@@ -299,23 +316,25 @@ export default function AdminDashboard({ user, onLogout }) {
         <div className="flex items-center gap-2 border-b border-[#E8DDD9] pb-2">
           <button
             onClick={() => setActiveTab('products')}
-            className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+            className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-colors flex items-center gap-2 cursor-pointer ${
               activeTab === 'products'
                 ? 'bg-primary text-white shadow-soft'
                 : 'text-main-muted hover:text-main-text hover:bg-white'
             }`}
           >
-            🌸 ফুল ও তোড়া পরিচালনা ({toBengaliNumber(products.length)})
+            <Flower2 size={14} />
+            <span>ফুল ও তোড়া পরিচালনা ({toBengaliNumber(products.length)})</span>
           </button>
           <button
             onClick={() => setActiveTab('orders')}
-            className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+            className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-colors flex items-center gap-2 cursor-pointer ${
               activeTab === 'orders'
                 ? 'bg-primary text-white shadow-soft'
                 : 'text-main-muted hover:text-main-text hover:bg-white'
             }`}
           >
-            📦 কাস্টমার অর্ডার্স ({toBengaliNumber(orders.length)})
+            <Package size={14} />
+            <span>কাস্টমার অর্ডার্স ({toBengaliNumber(orders.length)})</span>
           </button>
         </div>
 
@@ -350,7 +369,7 @@ export default function AdminDashboard({ user, onLogout }) {
             <div className="card-luxury bg-white border border-[#E8DDD9] overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#FCF9F8] border-b border-[#E8DDD9] text-main-muted font-bold uppercase tracking-wider">
+                  <thead className="bg-[#FCF9F8] border-b border-[#E8DDD9] text-main-muted font-bold">
                     <tr>
                       <th className="p-4">ছবি ও নাম</th>
                       <th className="p-4">ক্যাটাগরি</th>
@@ -362,7 +381,11 @@ export default function AdminDashboard({ user, onLogout }) {
                   </thead>
                   <tbody className="divide-y divide-[#F0E6E3]">
                     {filteredProducts.map((prod) => {
-                      const img = prod.images && prod.images[0] ? prod.images[0] : prod.image;
+                      const firstImg = prod.images?.[0];
+                      const img =
+                        typeof firstImg === 'string'
+                          ? firstImg
+                          : firstImg?.url || prod.image || '/images/products/midnight-romance.jpg';
                       return (
                         <tr key={prod.id} className="hover:bg-[#FCF9F8]/60 transition-colors">
                           <td className="p-4">
@@ -390,7 +413,7 @@ export default function AdminDashboard({ user, onLogout }) {
                           </td>
                           <td className="p-4">
                             <span className="font-sans font-semibold text-main-text">
-                              {toBengaliNumber(prod.stock || 50)}
+                              {toBengaliNumber(prod.stock ?? 0)}
                             </span>
                           </td>
                           <td className="p-4">
@@ -450,7 +473,7 @@ export default function AdminDashboard({ user, onLogout }) {
         {activeTab === 'orders' && (
           <div className="space-y-4">
             <div className="flex items-center gap-2 overflow-x-auto pb-2">
-              {['ALL', 'CONFIRMED', 'PROCESSING', 'OUT_FOR_DELIVERY', 'DELIVERED', 'CANCELLED'].map((st) => (
+              {['ALL', 'PENDING_PAYMENT', 'CONFIRMED', 'PROCESSING', 'READY_FOR_DELIVERY', 'OUT_FOR_DELIVERY', 'DELIVERED', 'CANCELLED', 'REFUNDED'].map((st) => (
                 <button
                   key={st}
                   onClick={() => setOrderStatusFilter(st)}
@@ -468,7 +491,7 @@ export default function AdminDashboard({ user, onLogout }) {
             <div className="card-luxury bg-white border border-[#E8DDD9] overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#FCF9F8] border-b border-[#E8DDD9] text-main-muted font-bold uppercase tracking-wider">
+                  <thead className="bg-[#FCF9F8] border-b border-[#E8DDD9] text-main-muted font-bold">
                     <tr>
                       <th className="p-4">অর্ডার নম্বর</th>
                       <th className="p-4">গ্রাহক ও ফোন</th>
@@ -512,11 +535,14 @@ export default function AdminDashboard({ user, onLogout }) {
                             onChange={(e) => handleUpdateOrderStatus(ord.id, e.target.value)}
                             className="p-1.5 bg-[#FCF9F8] border border-[#D9C8C4] rounded-lg text-xs font-semibold text-main-text focus:outline-none focus:border-primary cursor-pointer"
                           >
+                            <option value="PENDING_PAYMENT">PENDING_PAYMENT</option>
                             <option value="CONFIRMED">CONFIRMED</option>
                             <option value="PROCESSING">PROCESSING</option>
+                            <option value="READY_FOR_DELIVERY">READY_FOR_DELIVERY</option>
                             <option value="OUT_FOR_DELIVERY">OUT_FOR_DELIVERY</option>
                             <option value="DELIVERED">DELIVERED</option>
                             <option value="CANCELLED">CANCELLED</option>
+                            <option value="REFUNDED">REFUNDED</option>
                           </select>
                         </td>
                       </tr>

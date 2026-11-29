@@ -1,5 +1,6 @@
 import connectToDatabase from '../../lib/db/mongodb.js';
 import Product from '../../models/Product.js';
+import cache from '../../lib/redis/redis.js';
 import { logAudit } from '../audit/logAudit.js';
 
 export async function createProduct(productData, actor = null) {
@@ -24,6 +25,8 @@ export async function createProduct(productData, actor = null) {
     ...productData,
     slug: uniqueSlug
   });
+
+  await cache.delByPrefix('products:').catch(() => {});
 
   if (actor) {
     await logAudit({

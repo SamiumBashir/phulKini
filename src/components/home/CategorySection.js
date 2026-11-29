@@ -4,18 +4,18 @@ import React from 'react';
 import Link from 'next/link';
 import { CATEGORIES } from '@/data/categories';
 import { toBengaliNumber } from '@/utils/bengaliUtils';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import {ArrowRight} from 'lucide-react';
 
 export default function CategorySection() {
   return (
     <section className="py-12 sm:py-16 bg-surface-soft/60 border-y border-border-subtle font-bengali">
       <div className="max-w-container mx-auto px-4 md:px-8">
-        
+
         {/* Section Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-10">
           <div>
-            <div className="flex items-center gap-1.5 text-xs text-primary font-semibold tracking-wider uppercase mb-1">
-              <Sparkles size={13} />
+            <div className="flex items-center gap-1.5 text-xs text-primary font-semibold mb-1">
+              
               <span>আমাদের এক্সক্লুসিভ ভ্যারাইটি</span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-bold text-main-text">
@@ -37,14 +37,14 @@ export default function CategorySection() {
             <Link
               key={category.id}
               href={category.slug === 'all' ? '/shop' : `/shop?category=${category.slug}`}
-              className="group card-luxury overflow-hidden flex flex-col justify-between hover:-translate-y-1 transition-all duration-300"
+              className="group card-luxury overflow-hidden flex flex-col justify-between transition-[border-color,box-shadow] duration-200"
             >
               {/* Image Container */}
               <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface-soft">
                 <img
                   src={category.image}
                   alt={category.name}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                  className="w-full h-full object-cover transition-opacity duration-200"
                   loading="lazy"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-80 group-hover:opacity-90 transition-opacity" />

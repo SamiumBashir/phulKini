@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { BUILDER_OPTIONS } from '@/data/builderOptions';
 import { useCart } from '@/context/CartContext';
+import { useToast } from '@/context/ToastContext';
 import { formatBengaliPrice, toBengaliNumber } from '@/utils/bengaliUtils';
 import {
   Sparkles,
@@ -26,6 +27,7 @@ import {
 export default function CustomBouquetBuilder() {
   const router = useRouter();
   const { addToCart, openCartDrawer } = useCart();
+  const { addToast } = useToast();
 
   const [currentStep, setCurrentStep] = useState(1);
 
@@ -94,6 +96,11 @@ export default function CustomBouquetBuilder() {
   };
 
   const handleCompleteAndAddToCart = async () => {
+    if (totalStemsSelected <= 0) {
+      addToast('অনুগ্রহ করে কমপক্ষে ১টি ফুল নির্বাচন করুন', 'error');
+      return;
+    }
+
     // Trigger festive confetti dynamically
     try {
       const confetti = (await import('canvas-confetti')).default;
@@ -102,39 +109,47 @@ export default function CustomBouquetBuilder() {
         spread: 70,
         origin: { y: 0.6 }
       });
-    } catch (e) {}
+    } catch (e) { }
 
+    const customBouquetConfig = {
+      flowers: selectedFlowers,
+      paletteId: selectedPalette,
+      sizeId: selectedSize,
+      wrappingId: selectedWrapping,
+      addOnIds: selectedAddOns,
+      cardDesign,
+      recipientName,
+      customMessage
+    };
+
+    const customDetails = {
+      isCustom: true,
+      label: `${toBengaliNumber(totalStemsSelected)}টি স্টেমের সিগনেচার তোড়া`,
+      flowerCount: `${toBengaliNumber(totalStemsSelected)} স্টেম`,
+      palette: currentPaletteObj.name,
+      size: currentSizeObj.name,
+      wrapping: currentWrappingObj.name,
+      recipientName,
+      customMessage,
+      addOns: selectedAddOns.map((id) => BUILDER_OPTIONS.addOns.find((a) => a.id === id)?.name)
+    };
+
+    const customId = `custom-bouquet-${Date.now()}`;
     const customProduct = {
-      id: `custom-bouquet-${Date.now()}`,
+      id: customId,
       name: `কাস্টম তোড়া (${currentPaletteObj.name})`,
       categoryName: 'কাস্টম ডিজাইন',
       price: totalPrice,
-      images: [
-        '/images/products/midnight-romance.jpg'
-      ],
-      customBouquetConfig: {
-        flowers: selectedFlowers,
-        sizeId: selectedSize,
-        wrappingId: selectedWrapping,
-        addOnIds: selectedAddOns,
-        cardDesign,
-        recipientName,
-        customMessage
-      },
-      customDetails: {
-        isCustom: true,
-        label: `${toBengaliNumber(totalStemsSelected)}টি স্টেমের সিগনেচার তোড়া`,
-        flowerCount: `${toBengaliNumber(totalStemsSelected)} স্টেম`,
-        palette: currentPaletteObj.name,
-        size: currentSizeObj.name,
-        wrapping: currentWrappingObj.name,
-        recipientName,
-        customMessage,
-        addOns: selectedAddOns.map((id) => BUILDER_OPTIONS.addOns.find((a) => a.id === id)?.name)
-      }
+      images: [currentWrappingObj.image || '/images/products/midnight-romance.jpg'],
+      customBouquetConfig,
+      customDetails
     };
 
-    addToCart(customProduct, 1);
+    addToCart(customProduct, 1, {
+      customId,
+      customBouquetConfig,
+      customDetails
+    });
     openCartDrawer();
   };
 
@@ -179,24 +194,22 @@ export default function CustomBouquetBuilder() {
                   className="flex flex-col items-center gap-1.5 group focus:outline-none"
                 >
                   <div
-                    className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${
-                      isCurrent
-                        ? 'bg-primary text-white shadow-soft ring-4 ring-primary-light scale-110'
-                        : isCompleted
+                    className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${isCurrent
+                      ? 'bg-primary text-white shadow-soft ring-4 ring-primary-light scale-110'
+                      : isCompleted
                         ? 'bg-accent-green text-white shadow-sm'
                         : 'bg-surface-soft text-main-muted border border-border-muted group-hover:border-primary'
-                    }`}
+                      }`}
                   >
                     {isCompleted ? <Check size={16} /> : <Icon size={16} />}
                   </div>
                   <span
-                    className={`text-[12px] font-medium transition-colors ${
-                      isCurrent
-                        ? 'text-primary font-bold'
-                        : isCompleted
+                    className={`text-[12px] font-medium transition-colors ${isCurrent
+                      ? 'text-primary font-bold'
+                      : isCompleted
                         ? 'text-accent-green font-semibold'
                         : 'text-main-muted'
-                    }`}
+                      }`}
                   >
                     {step.label}
                   </span>
@@ -204,9 +217,8 @@ export default function CustomBouquetBuilder() {
 
                 {idx < steps.length - 1 && (
                   <div
-                    className={`flex-1 h-0.5 mx-2 transition-colors ${
-                      currentStep > step.num ? 'bg-accent-green' : 'bg-border-subtle'
-                    }`}
+                    className={`flex-1 h-0.5 mx-2 transition-colors ${currentStep > step.num ? 'bg-accent-green' : 'bg-border-subtle'
+                      }`}
                   />
                 )}
               </React.Fragment>
@@ -217,10 +229,10 @@ export default function CustomBouquetBuilder() {
 
       {/* Builder Main Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 max-w-6xl mx-auto items-start">
-        
+
         {/* Left Column: Interactive Step Selector (8 cols) */}
         <div className="lg:col-span-8 bg-surface-white border border-border-muted rounded-3xl p-6 sm:p-8 shadow-soft">
-          
+
           {/* STEP 1: Flower Selection */}
           {currentStep === 1 && (
             <div className="space-y-5 animate-fade-in">
@@ -239,11 +251,10 @@ export default function CustomBouquetBuilder() {
                   return (
                     <div
                       key={flower.id}
-                      className={`flex items-center gap-3 p-3 rounded-2xl border transition-all ${
-                        count > 0
-                          ? 'border-primary bg-primary-subtle/70 shadow-soft-sm'
-                          : 'border-border-subtle hover:border-border-muted bg-surface-soft/40'
-                      }`}
+                      className={`flex items-center gap-3 p-3 rounded-2xl border transition-all ${count > 0
+                        ? 'border-primary bg-primary-subtle/70 shadow-soft-sm'
+                        : 'border-border-subtle hover:border-border-muted bg-surface-soft/40'
+                        }`}
                     >
                       <img
                         src={flower.image}
@@ -305,11 +316,10 @@ export default function CustomBouquetBuilder() {
                     <div
                       key={palette.id}
                       onClick={() => setSelectedPalette(palette.id)}
-                      className={`p-4 rounded-2xl border cursor-pointer transition-all ${
-                        isSelected
-                          ? 'border-primary bg-primary-subtle shadow-soft'
-                          : 'border-border-subtle hover:border-border-muted bg-surface-soft/40'
-                      }`}
+                      className={`p-4 rounded-2xl border cursor-pointer transition-all ${isSelected
+                        ? 'border-primary bg-primary-subtle shadow-soft'
+                        : 'border-border-subtle hover:border-border-muted bg-surface-soft/40'
+                        }`}
                     >
                       <div className="flex items-center justify-between mb-3">
                         <h4 className="text-sm font-bold text-main-text">{palette.name}</h4>
@@ -358,11 +368,10 @@ export default function CustomBouquetBuilder() {
                     <div
                       key={size.id}
                       onClick={() => setSelectedSize(size.id)}
-                      className={`p-4 rounded-2xl border cursor-pointer transition-all ${
-                        isSelected
-                          ? 'border-primary bg-primary-subtle shadow-soft'
-                          : 'border-border-subtle hover:border-border-muted bg-surface-soft/40'
-                      }`}
+                      className={`p-4 rounded-2xl border cursor-pointer transition-all ${isSelected
+                        ? 'border-primary bg-primary-subtle shadow-soft'
+                        : 'border-border-subtle hover:border-border-muted bg-surface-soft/40'
+                        }`}
                     >
                       <div className="flex items-center justify-between mb-1.5">
                         <span className="text-xs font-bold text-primary bg-primary-light px-2 py-0.5 rounded-full">
@@ -406,11 +415,10 @@ export default function CustomBouquetBuilder() {
                     <div
                       key={wrap.id}
                       onClick={() => setSelectedWrapping(wrap.id)}
-                      className={`flex gap-3.5 p-3.5 rounded-2xl border cursor-pointer transition-all ${
-                        isSelected
-                          ? 'border-primary bg-primary-subtle shadow-soft'
-                          : 'border-border-subtle hover:border-border-muted bg-surface-soft/40'
-                      }`}
+                      className={`flex gap-3.5 p-3.5 rounded-2xl border cursor-pointer transition-all ${isSelected
+                        ? 'border-primary bg-primary-subtle shadow-soft'
+                        : 'border-border-subtle hover:border-border-muted bg-surface-soft/40'
+                        }`}
                     >
                       <img
                         src={wrap.image}
@@ -459,11 +467,10 @@ export default function CustomBouquetBuilder() {
                     <div
                       key={addon.id}
                       onClick={() => toggleAddOn(addon.id)}
-                      className={`flex gap-3.5 p-3.5 rounded-2xl border cursor-pointer transition-all ${
-                        isSelected
-                          ? 'border-primary bg-primary-subtle shadow-soft'
-                          : 'border-border-subtle hover:border-border-muted bg-surface-soft/40'
-                      }`}
+                      className={`flex gap-3.5 p-3.5 rounded-2xl border cursor-pointer transition-all ${isSelected
+                        ? 'border-primary bg-primary-subtle shadow-soft'
+                        : 'border-border-subtle hover:border-border-muted bg-surface-soft/40'
+                        }`}
                     >
                       <img
                         src={addon.image}
@@ -478,11 +485,10 @@ export default function CustomBouquetBuilder() {
                               <span>{addon.name}</span>
                             </h4>
                             <div
-                              className={`w-5 h-5 rounded-full border flex items-center justify-center ${
-                                isSelected
-                                  ? 'bg-primary text-white border-primary'
-                                  : 'border-border-muted bg-white'
-                              }`}
+                              className={`w-5 h-5 rounded-full border flex items-center justify-center ${isSelected
+                                ? 'bg-primary text-white border-primary'
+                                : 'border-border-muted bg-white'
+                                }`}
                             >
                               {isSelected && <Check size={12} />}
                             </div>
@@ -538,11 +544,10 @@ export default function CustomBouquetBuilder() {
                         key={card.id}
                         type="button"
                         onClick={() => handleCardSelect(card)}
-                        className={`p-2.5 rounded-xl border text-left text-xs transition-all flex items-center gap-2 ${
-                          isSelected
-                            ? 'border-primary bg-primary-light text-primary font-bold'
-                            : 'border-border-subtle hover:border-border-muted bg-surface-soft text-main-muted'
-                        }`}
+                        className={`p-2.5 rounded-xl border text-left text-xs transition-all flex items-center gap-2 ${isSelected
+                          ? 'border-primary bg-primary-light text-primary font-bold'
+                          : 'border-border-subtle hover:border-border-muted bg-surface-soft text-main-muted'
+                          }`}
                       >
                         <span className="text-base">{card.icon}</span>
                         <span className="truncate">{card.title}</span>
@@ -654,7 +659,7 @@ export default function CustomBouquetBuilder() {
         {/* Right Column: Live Price & Summary Card (4 cols) */}
         <div className="lg:col-span-4 sticky top-24 space-y-4">
           <div className="bg-surface-white border border-border-muted rounded-3xl p-6 shadow-soft space-y-4">
-            
+
             <div className="flex items-center justify-between border-b border-border-subtle pb-3">
               <h3 className="text-base font-bold text-main-text flex items-center gap-2">
                 <Sparkles size={16} className="text-primary" />

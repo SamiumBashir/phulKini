@@ -1,4 +1,4 @@
-import { cookies } from 'next/headers';
+import { cookies } from 'next/headers.js';
 import { verifyAuthToken } from './jwt.js';
 import { ENV } from '../config/env.js';
 import { OperationalError } from '../errors/apiHandler.js';

@@ -15,8 +15,14 @@ import {
   Tag,
   Sparkles,
   Check,
-  ChevronLeft
+  ChevronLeft,
+  Truck
 } from 'lucide-react';
+
+function getCartItemImage(item) {
+  const raw = item.images?.[0] || item.image;
+  return typeof raw === 'string' ? raw : raw?.url || '/images/products/midnight-romance.jpg';
+}
 
 export default function CartView() {
   const router = useRouter();
@@ -55,11 +61,11 @@ export default function CartView() {
     return (
       <div className="py-16 sm:py-24 max-w-container mx-auto px-4 md:px-8 text-center font-bengali">
         <div className="max-w-md mx-auto card-luxury p-8 sm:p-12 space-y-4">
-          <div className="w-20 h-20 mx-auto rounded-full bg-surface-soft border border-border-muted flex items-center justify-center text-4xl mb-2">
-            🌸
+          <div className="w-20 h-20 mx-auto rounded-full bg-surface-soft border border-border-muted flex items-center justify-center text-primary mb-2">
+            <ShoppingBag size={30} />
           </div>
           <h2 className="text-2xl font-bold text-main-text">
-            আপনার কার্ট এখনো খালি 🌸
+            আপনার কার্ট এখনো খালি
           </h2>
           <p className="text-xs sm:text-sm text-main-muted">
             প্রিয়জনের জন্য বেছে নিন সতেজ ফুল, সুন্দর তোড়া আর হৃদয়ছোঁয়া উপহার।
@@ -77,7 +83,7 @@ export default function CartView() {
   return (
     <div className="py-8 sm:py-12 font-bengali">
       <div className="max-w-container mx-auto px-4 md:px-8">
-        
+
         {/* Header */}
         <div className="mb-8 border-b border-border-subtle pb-4 flex items-center justify-between">
           <div>
@@ -100,7 +106,7 @@ export default function CartView() {
 
         {/* 2-Column Cart Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          
+
           {/* Left Column: Cart Items List (8 cols) */}
           <div className="lg:col-span-8 space-y-4">
             <div className="bg-surface-white border border-border-muted rounded-3xl p-4 sm:p-6 shadow-soft divide-y divide-border-subtle">
@@ -111,7 +117,7 @@ export default function CartView() {
                 >
                   <div className="flex items-center gap-4">
                     <img
-                      src={item.images ? item.images[0] : item.image}
+                      src={getCartItemImage(item)}
                       alt={item.name}
                       className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border border-border-subtle shrink-0"
                     />
@@ -192,8 +198,9 @@ export default function CartView() {
                 কার্ট খালি করুন
               </button>
 
-              <span className="text-xs text-main-muted">
-                🚚 ঢাকা শহরে ৩ ঘণ্টায় এক্সপ্রেস ডেলিভারি সুবিধা
+              <span className="text-xs text-main-muted inline-flex items-center gap-1.5">
+                <Truck size={14} className="text-primary shrink-0" />
+                <span>ঢাকা শহরে ৩ ঘণ্টায় এক্সপ্রেস ডেলিভারি সুবিধা</span>
               </span>
             </div>
           </div>
@@ -291,7 +298,7 @@ export default function CartView() {
 
               <div className="pt-2 flex items-center justify-center gap-1.5 text-xs text-main-muted opacity-85">
                 <ShieldCheck size={15} className="text-accent-green" />
-                <span>🔒 নিরাপদ পেমেন্ট গ্যারান্টি</span>
+                <span>নিরাপদ পেমেন্ট গ্যারান্টি</span>
               </div>
             </div>
           </div>

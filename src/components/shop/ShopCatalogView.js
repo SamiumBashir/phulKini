@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 
 export default function ShopCatalogView() {
-  const { products } = useProducts();
+  const { products, fetchError, refreshProducts } = useProducts();
   const searchParams = useSearchParams();
   const categoryParam = searchParams.get('category');
   const occasionParam = searchParams.get('occasion');
@@ -56,9 +56,9 @@ export default function ShopCatalogView() {
       const q = searchQuery.toLowerCase().trim();
       list = list.filter(
         (p) =>
-          p.name.toLowerCase().includes(q) ||
-          p.englishName.toLowerCase().includes(q) ||
-          p.categoryName.toLowerCase().includes(q) ||
+          (p.name || '').toLowerCase().includes(q) ||
+          (p.englishName || '').toLowerCase().includes(q) ||
+          (p.categoryName || '').toLowerCase().includes(q) ||
           (p.shortDescription && p.shortDescription.toLowerCase().includes(q))
       );
     }
@@ -117,11 +117,11 @@ export default function ShopCatalogView() {
   return (
     <div className="py-8 sm:py-12 font-bengali">
       <div className="max-w-container mx-auto px-4 md:px-8">
-        
+
         {/* Page Title & Breadcrumb Header */}
         <div className="mb-8 border-b border-border-subtle pb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <span className="text-xs text-primary font-semibold uppercase tracking-wider">
+            <span className="text-xs text-primary font-semibold">
               ফুল কিনি ক্যাটালগ
             </span>
             <h1 className="text-3xl sm:text-4xl font-bold text-main-text mt-1">
@@ -165,11 +165,10 @@ export default function ShopCatalogView() {
                 <button
                   key={cat.id}
                   onClick={() => setSelectedCategory(cat.slug)}
-                  className={`px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${
-                    isActive
-                      ? 'bg-primary text-white shadow-soft-sm'
-                      : 'bg-surface-white hover:bg-surface-soft text-main-muted border border-border-muted'
-                  }`}
+                  className={`px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${isActive
+                    ? 'bg-primary text-white shadow-soft-sm'
+                    : 'bg-surface-white hover:bg-surface-soft text-main-muted border border-border-muted'
+                    }`}
                 >
                   <span>{cat.icon}</span>
                   <span>{cat.name}</span>
@@ -209,7 +208,7 @@ export default function ShopCatalogView() {
 
         {/* Main Grid: Filters Sidebar + Products Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          
+
           {/* Desktop Filter Sidebar (3 cols) */}
           <div className="hidden lg:block lg:col-span-3 bg-surface-white border border-border-muted rounded-3xl p-6 shadow-soft space-y-6 sticky top-24">
             <div className="flex items-center justify-between border-b border-border-subtle pb-3">
@@ -299,6 +298,17 @@ export default function ShopCatalogView() {
 
           {/* Products Grid (9 cols on desktop) */}
           <div className="lg:col-span-9">
+            {fetchError && (
+              <div className="mb-4 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center justify-between gap-3">
+                <span>⚠️ {fetchError}</span>
+                <button
+                  onClick={refreshProducts}
+                  className="font-bold underline shrink-0 cursor-pointer"
+                >
+                  পুনরায় চেষ্টা করুন
+                </button>
+              </div>
+            )}
             {filteredProducts.length === 0 ? (
               <div className="card-luxury p-12 text-center space-y-4">
                 <div className="w-16 h-16 rounded-full bg-surface-soft mx-auto flex items-center justify-center text-3xl">

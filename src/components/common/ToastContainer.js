@@ -14,13 +14,12 @@ export default function ToastContainer() {
       {toasts.map((toast) => (
         <div
           key={toast.id}
-          className={`pointer-events-auto flex items-center justify-between p-3.5 px-4 rounded-xl shadow-soft-lg border backdrop-blur-md transition-all duration-300 animate-slide-up ${
-            toast.type === 'success'
-              ? 'bg-[#FFFFFF] border-border-muted text-main-text'
-              : toast.type === 'error'
+          className={`pointer-events-auto flex items-center justify-between p-3.5 px-4 rounded-xl shadow-soft-lg border backdrop-blur-md transition-all duration-300 animate-slide-up ${toast.type === 'success'
+            ? 'bg-[#FFFFFF] border-border-muted text-main-text'
+            : toast.type === 'error'
               ? 'bg-[#FFF0F0] border-[#F5C2C7] text-[#842029]'
               : 'bg-[#FFFFFF] border-border-muted text-main-text'
-          }`}
+            }`}
         >
           <div className="flex items-center gap-3">
             {toast.type === 'success' ? (

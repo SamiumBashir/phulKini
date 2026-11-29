@@ -66,7 +66,7 @@ export default function ContactView() {
   return (
     <div className="py-8 sm:py-16 font-bengali">
       <div className="max-w-container mx-auto px-4 md:px-8 space-y-12">
-        
+
         {/* Header */}
         <div className="text-center max-w-2xl mx-auto space-y-3">
           <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-primary-light text-primary text-xs font-semibold">
@@ -97,7 +97,7 @@ export default function ContactView() {
             {outlets.map((outlet, idx) => (
               <div
                 key={idx}
-                className="card-luxury p-6 bg-surface-white space-y-4 flex flex-col justify-between hover:-translate-y-1 transition-transform"
+                className="card-luxury p-6 bg-surface-white space-y-4 flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between mb-2">
@@ -138,7 +138,7 @@ export default function ContactView() {
 
         {/* Contact Form & Hotline Section */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          
+
           {/* Left: Contact Form (7 cols) */}
           <div className="lg:col-span-7 card-luxury p-6 sm:p-8 bg-surface-white space-y-5">
             <div>
@@ -272,9 +272,15 @@ export default function ContactView() {
               <div className="text-2xl font-bold text-amber-300 font-sans tracking-wide pt-1">
                 +8801700-000000
               </div>
-              <div className="space-y-1 text-xs text-pink-200/80 pt-1 border-t border-white/10">
-                <p>⏰ সকাল ৮:০০ – রাত ১১:০০ (সপ্তাহে ৭ দিন)</p>
-                <p>✉️ support@phulkini.com</p>
+              <div className="space-y-1.5 text-xs text-pink-200/80 pt-1 border-t border-white/10">
+                <p className="flex items-center gap-1.5">
+                  <Clock size={13} className="text-pink-300 shrink-0" />
+                  <span>সকাল ৮:০০ – রাত ১১:০০ (সপ্তাহে ৭ দিন)</span>
+                </p>
+                <p className="flex items-center gap-1.5">
+                  <Mail size={13} className="text-pink-300 shrink-0" />
+                  <span>support@phulkini.com</span>
+                </p>
               </div>
             </div>
 

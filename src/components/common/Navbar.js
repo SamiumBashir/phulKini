@@ -11,7 +11,6 @@ import {
   Search,
   ShoppingBag,
   Heart,
-  Menu,
   X,
   ChevronRight,
   Flower2
@@ -25,9 +24,9 @@ export default function Navbar() {
   const { products } = useProducts();
 
   const [isScrolled, setIsScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [currentSearch, setCurrentSearch] = useState('');
   const searchInputRef = useRef(null);
 
   useEffect(() => {
@@ -46,23 +45,73 @@ export default function Navbar() {
 
   useEffect(() => {
     setSearchOpen(false);
-    setMobileMenuOpen(false);
+    setCurrentSearch(typeof window !== 'undefined' ? window.location.search : '');
   }, [pathname]);
 
-  const filteredSearchResults = searchQuery.trim()
+  useEffect(() => {
+    const handlePopState = () => {
+      setCurrentSearch(window.location.search || '');
+    };
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setSearchOpen(false);
+        return;
+      }
+      if (
+        e.key === '/' &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.altKey &&
+        !searchOpen
+      ) {
+        const target = e.target;
+        const tag = target?.tagName;
+        if (
+          tag === 'INPUT' ||
+          tag === 'TEXTAREA' ||
+          tag === 'SELECT' ||
+          target?.isContentEditable
+        ) {
+          return;
+        }
+        e.preventDefault();
+        setSearchOpen(true);
+      }
+    };
+    window.addEventListener('popstate', handlePopState);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [searchOpen]);
+
+  const isNavLinkActive = (href) => {
+    const categoryParam = new URLSearchParams(currentSearch).get('category');
+    if (href.includes('?category=')) {
+      return pathname === '/shop' && categoryParam === href.split('?category=')[1];
+    }
+    if (href === '/shop') {
+      return pathname === '/shop' && !categoryParam;
+    }
+    return pathname === href;
+  };
+
+  const normalizedSearchQuery = searchQuery.toLowerCase().trim();
+  const filteredSearchResults = normalizedSearchQuery
     ? products.filter(
-        (p) =>
-          p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          p.englishName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          p.categoryName.toLowerCase().includes(searchQuery.toLowerCase())
-      )
+      (p) =>
+        (p.name || '').toLowerCase().includes(normalizedSearchQuery) ||
+        (p.englishName || '').toLowerCase().includes(normalizedSearchQuery) ||
+        (p.categoryName || '').toLowerCase().includes(normalizedSearchQuery)
+    )
     : [];
 
   const navLinks = [
     { name: 'হোম', href: '/' },
     { name: 'সব ফুল', href: '/shop' },
     { name: 'ফুলের তোড়া', href: '/shop?category=bouquets' },
-    { name: 'তোড়া বানান ✨', href: '/custom-bouquet', highlight: true },
+    { name: 'তোড়া বানান', href: '/custom-bouquet', highlight: true },
     { name: 'গিফট কম্বো', href: '/shop?category=gifts' },
     { name: 'আমাদের সম্পর্কে', href: '/about' },
     { name: 'যোগাযোগ', href: '/contact' }
@@ -72,16 +121,15 @@ export default function Navbar() {
     <>
       {/* Main Luxury Navbar Matching User Reference */}
       <header
-        className={`sticky top-0 z-40 transition-all duration-200 bg-[#FCF9F8] border-b border-[#E3BEB8]/50 ${
-          isScrolled ? 'shadow-soft-sm py-3' : 'py-3.5'
-        }`}
+        className={`sticky top-0 z-40 transition-shadow duration-200 bg-[#FCF9F8] border-b border-[#E3BEB8]/50 ${isScrolled ? 'shadow-soft-sm py-3' : 'py-3.5'
+          }`}
       >
         <div className="max-w-[1360px] mx-auto px-4 md:px-8 flex items-center justify-between gap-4">
-          
+
           {/* Left: Brand Logo & Title (Protected against unwanted browser auto-translation) */}
           <div className="flex items-center gap-3">
             <Link href="/" className="flex items-center gap-2.5 group notranslate" translate="no">
-              <div className="w-10 h-10 md:w-11 md:h-11 rounded-full bg-[#610000] flex items-center justify-center text-white shadow-soft transition-transform group-hover:scale-105 duration-200 shrink-0">
+              <div className="w-10 h-10 md:w-11 md:h-11 rounded-full bg-[#610000] flex items-center justify-center text-white shadow-soft shrink-0">
                 <Flower2 size={22} className="text-[#FFDAD4]" />
               </div>
               <div className="flex flex-col notranslate" translate="no">
@@ -98,18 +146,22 @@ export default function Navbar() {
           {/* Center: Desktop Navigation Links */}
           <nav className="hidden lg:flex items-center gap-6 xl:gap-7 font-bengali">
             {navLinks.map((link) => {
-              const isActive = pathname === link.href;
+              const isActive = isNavLinkActive(link.href);
               return (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`text-[15px] font-medium transition-all duration-150 ${
-                    link.highlight
-                      ? 'bg-[#FFDAD4] text-[#610000] px-4 py-1.5 rounded-full font-semibold shadow-soft-sm hover:bg-[#FAD0C8]'
-                      : isActive
+                  onClick={() =>
+                    setCurrentSearch(
+                      link.href.includes('?') ? link.href.slice(link.href.indexOf('?')) : ''
+                    )
+                  }
+                  className={`text-[15px] font-medium transition-colors duration-150 ${link.highlight
+                    ? 'bg-[#FFDAD4] text-[#610000] px-4 py-1.5 rounded-full font-semibold shadow-soft-sm hover:bg-[#FAD0C8]'
+                    : isActive
                       ? 'text-[#610000] font-bold'
                       : 'text-[#1B1C1C] hover:text-[#610000]'
-                  }`}
+                    }`}
                 >
                   {link.name}
                 </Link>
@@ -122,10 +174,10 @@ export default function Navbar() {
             {/* Search Pill Button */}
             <button
               onClick={() => setSearchOpen(true)}
-              className="flex items-center gap-2 bg-transparent hover:bg-white/80 border border-[#E3BEB8] text-[#610000] px-3.5 py-1.5 rounded-full text-sm font-bengali transition-all duration-150 group shadow-soft-sm"
+              className="flex items-center gap-2 bg-transparent hover:bg-white/80 border border-[#E3BEB8] text-[#610000] px-3.5 py-1.5 rounded-full text-sm font-bengali transition-colors duration-150 group shadow-soft-sm"
               aria-label="Search"
             >
-              <Search size={15} className="text-[#610000] group-hover:scale-110 transition-transform" />
+              <Search size={15} className="text-[#610000]" />
               <span className="text-xs text-[#7A6B68] hidden sm:inline">খুঁজুন...</span>
               <kbd className="hidden sm:inline-block text-[10px] bg-[#F5E6E3] px-1.5 py-0.5 rounded text-[#7A6B68] border border-[#E3BEB8]/60 font-sans">
                 /
@@ -159,22 +211,19 @@ export default function Navbar() {
                 </span>
               )}
             </button>
-
-            {/* Mobile Hamburger Menu Toggle (Right Side) */}
-            <button
-              onClick={() => setMobileMenuOpen(true)}
-              className="p-1.5 text-[#1B1C1C] hover:text-[#610000] transition-colors lg:hidden rounded-lg hover:bg-[#F2E8E5]"
-              aria-label="Open menu"
-            >
-              <Menu size={22} />
-            </button>
           </div>
         </div>
       </header>
 
       {/* Global Interactive Search Modal */}
       {searchOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-start justify-center pt-20 px-4 animate-fade-in font-bengali">
+        <div
+          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-start justify-center pt-20 px-4 animate-fade-in font-bengali"
+          onClick={() => setSearchOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="পণ্য অনুসন্ধান"
+        >
           <div
             className="bg-surface-white border border-[#E3BEB8] rounded-2xl max-w-xl w-full p-5 shadow-soft-xl animate-slide-down"
             onClick={(e) => e.stopPropagation()}
@@ -193,6 +242,7 @@ export default function Navbar() {
               </div>
               <button
                 onClick={() => setSearchOpen(false)}
+                aria-label="বন্ধ করুন"
                 className="p-1 text-main-muted hover:text-[#610000] rounded-lg hover:bg-surface-soft"
               >
                 <X size={20} />
@@ -203,7 +253,7 @@ export default function Navbar() {
             <div className="mt-4 max-h-80 overflow-y-auto">
               {searchQuery.trim() === '' ? (
                 <div>
-                  <p className="text-xs text-main-muted font-medium mb-2.5 uppercase tracking-wider">
+                  <p className="text-xs text-main-muted font-medium mb-2.5">
                     জনপ্রিয় অনুসন্ধানসমূহ:
                   </p>
                   <div className="flex flex-wrap gap-2">
@@ -222,34 +272,41 @@ export default function Navbar() {
                 </div>
               ) : filteredSearchResults.length > 0 ? (
                 <div className="divide-y divide-border-subtle">
-                  {filteredSearchResults.map((prod) => (
-                    <div
-                      key={prod.id}
-                      onClick={() => {
-                        router.push(`/shop?product=${prod.slug}`);
-                        setSearchOpen(false);
-                      }}
-                      className="flex items-center justify-between p-2.5 hover:bg-surface-soft rounded-xl cursor-pointer transition-colors"
-                    >
-                      <div className="flex items-center gap-3">
-                        <img
-                          src={prod.images && prod.images[0] ? prod.images[0] : prod.image}
-                          alt={prod.name}
-                          className="w-12 h-12 rounded-lg object-cover border border-border-subtle"
-                        />
-                        <div>
-                          <h4 className="text-sm font-semibold text-main-text">{prod.name}</h4>
-                          <p className="text-xs text-main-muted">{prod.categoryName}</p>
+                  {filteredSearchResults.map((prod) => {
+                    const firstImg = prod.images?.[0];
+                    const imgSrc =
+                      typeof firstImg === 'string'
+                        ? firstImg
+                        : firstImg?.url || prod.image || '/images/products/midnight-romance.jpg';
+                    return (
+                      <div
+                        key={prod.id}
+                        onClick={() => {
+                          router.push(`/shop?product=${prod.slug}`);
+                          setSearchOpen(false);
+                        }}
+                        className="flex items-center justify-between p-2.5 hover:bg-surface-soft rounded-xl cursor-pointer transition-colors"
+                      >
+                        <div className="flex items-center gap-3">
+                          <img
+                            src={imgSrc}
+                            alt={prod.name}
+                            className="w-12 h-12 rounded-lg object-cover border border-border-subtle"
+                          />
+                          <div>
+                            <h4 className="text-sm font-semibold text-main-text">{prod.name}</h4>
+                            <p className="text-xs text-main-muted">{prod.categoryName}</p>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <span className="text-sm font-bold text-[#610000]">
+                            {formatBengaliPrice(prod.price)}
+                          </span>
+                          <ChevronRight size={16} className="text-main-muted ml-auto mt-1" />
                         </div>
                       </div>
-                      <div className="text-right">
-                        <span className="text-sm font-bold text-[#610000]">
-                          {formatBengaliPrice(prod.price)}
-                        </span>
-                        <ChevronRight size={16} className="text-main-muted ml-auto mt-1" />
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               ) : (
                 <div className="text-center py-8 text-main-muted">
@@ -270,76 +327,6 @@ export default function Navbar() {
                 </Link>
               </div>
             )}
-          </div>
-        </div>
-      )}
-
-      {/* Mobile Drawer Menu (Right Side) */}
-      {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 overflow-hidden lg:hidden font-bengali">
-          {/* Backdrop */}
-          <div
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity duration-300 animate-fade-in"
-            onClick={() => setMobileMenuOpen(false)}
-          />
-
-          {/* Right Drawer */}
-          <div className="fixed inset-y-0 right-0 max-w-full flex pl-10 z-10">
-            <div className="w-[82vw] max-w-sm bg-[#FCF9F8] border-l border-[#E3BEB8]/50 h-full p-6 shadow-soft-xl flex flex-col justify-between overflow-y-auto animate-slide-up">
-              <div>
-                <div className="flex items-center justify-between pb-4 border-b border-[#E3BEB8]/50 notranslate" translate="no">
-                  <div className="flex items-center gap-2 notranslate" translate="no">
-                    <div className="w-8 h-8 rounded-full bg-[#610000] flex items-center justify-center text-white">
-                      <Flower2 size={18} className="text-[#FFDAD4]" />
-                    </div>
-                    <span className="font-bold text-xl text-[#610000] notranslate" translate="no">ফুল কিনি</span>
-                  </div>
-                  <button
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="p-1.5 text-main-muted hover:text-[#610000] rounded-lg hover:bg-[#F2E8E5] transition-colors"
-                  >
-                    <X size={20} />
-                  </button>
-                </div>
-
-                <p className="text-xs text-[#7A6B68] my-3 italic notranslate" translate="no">
-                  “ভালোবাসা হোক ফুলের ভাষায়”
-                </p>
-
-                <div className="flex flex-col gap-1 mt-4">
-                  {navLinks.map((link) => {
-                    const isActive = pathname === link.href;
-                    return (
-                      <Link
-                        key={link.href}
-                        href={link.href}
-                        onClick={() => setMobileMenuOpen(false)}
-                        className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-base transition-colors ${
-                          link.highlight
-                            ? 'bg-[#FFDAD4] text-[#610000] font-semibold'
-                            : isActive
-                            ? 'bg-[#F2E8E5] text-[#610000] font-bold'
-                            : 'text-[#1B1C1C] hover:bg-[#F2E8E5]'
-                        }`}
-                      >
-                        <span>{link.name}</span>
-                        <ChevronRight size={16} className="opacity-60" />
-                      </Link>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="pt-6 border-t border-[#E3BEB8]/50">
-                <Link
-                  href="/custom-bouquet"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="w-full bg-[#610000] text-white hover:bg-[#4E0000] py-2.5 rounded-full text-xs font-bold justify-center flex transition-colors shadow-soft"
-                >
-                  তোড়া কাস্টমাইজ করুন →
-                </Link>
-              </div>
-            </div>
           </div>
         </div>
       )}

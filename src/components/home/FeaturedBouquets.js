@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useProducts } from '@/context/ProductContext';
 import ProductCard from '@/components/shop/ProductCard';
 import ProductDetailModal from '@/components/shop/ProductDetailModal';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import {ArrowRight, Star} from 'lucide-react';
 
 export default function FeaturedBouquets() {
   const { products } = useProducts();
@@ -19,12 +19,12 @@ export default function FeaturedBouquets() {
   return (
     <section className="py-12 sm:py-20 font-bengali">
       <div className="max-w-container mx-auto px-4 md:px-8">
-        
+
         {/* Section Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-12">
           <div>
-            <div className="flex items-center gap-1.5 text-xs text-primary font-semibold tracking-wider uppercase mb-1">
-              <Sparkles size={13} />
+            <div className="flex items-center gap-1.5 text-xs text-primary font-semibold mb-1">
+              <Star size={13} className="text-primary" />
               <span>আমাদের সিগনেচার কালেকশন</span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-bold text-main-text">
